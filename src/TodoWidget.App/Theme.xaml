@@ -104,7 +104,7 @@
                             <Setter TargetName="Pill" Property="BorderThickness" Value="2"/>
                             <Setter TargetName="Pill" Property="Effect">
                                 <Setter.Value>
-                                    <DropShadowEffect Color="#AA78BE" Opacity="0.32" BlurRadius="14" ShadowDepth="6" Direction="270"/>
+                                    <DropShadowEffect Color="#AA78BE" Opacity="0.35" BlurRadius="8" ShadowDepth="3" Direction="270"/>
                                 </Setter.Value>
                             </Setter>
                         </DataTrigger>
