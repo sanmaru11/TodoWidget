@@ -11,6 +11,8 @@ public class TabStackPanel : Panel
 {
     public double Gap { get; set; } = 8;
     public double MaxTabHeight { get; set; } = 150;
+    /// <summary>탭의 그림자가 칸 경계에서 잘리지 않도록 양옆으로 내주는 여유(가운데 정렬은 그대로).</summary>
+    public double Overhang { get; set; } = 8;
 
     double SlotHeight(double available, int count)
     {
@@ -23,7 +25,7 @@ public class TabStackPanel : Panel
     {
         var n = InternalChildren.Count;
         var h = SlotHeight(availableSize.Height, n);
-        foreach (UIElement child in InternalChildren) child.Measure(new Size(availableSize.Width, h));
+        foreach (UIElement child in InternalChildren) child.Measure(new Size(availableSize.Width + 2 * Overhang, h));
         return new Size(availableSize.Width, n == 0 ? 0 : n * h + (n - 1) * Gap);
     }
 
@@ -34,7 +36,7 @@ public class TabStackPanel : Panel
         double y = 0;
         foreach (UIElement child in InternalChildren)
         {
-            child.Arrange(new Rect(0, y, finalSize.Width, h));
+            child.Arrange(new Rect(-Overhang, y, finalSize.Width + 2 * Overhang, h));
             y += h + Gap;
         }
         return finalSize;

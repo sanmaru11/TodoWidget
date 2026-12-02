@@ -86,7 +86,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Pill" Width="34" HorizontalAlignment="Center" CornerRadius="19"
+                    <Border x:Name="Pill" Width="34" HorizontalAlignment="Center" Margin="0,0,0,6" CornerRadius="19"
                             Background="{Binding BgBrush}" BorderBrush="White" BorderThickness="0">
                         <Border.Effect>
                             <DropShadowEffect Color="#AA78BE" Opacity="0.2" BlurRadius="8" ShadowDepth="3" Direction="270"/>

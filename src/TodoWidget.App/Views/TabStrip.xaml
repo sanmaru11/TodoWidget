@@ -13,7 +13,7 @@
         <ItemsControl ItemsSource="{Binding Tabs}" Focusable="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <ctl:TabStackPanel Gap="8" MaxTabHeight="150"/>
+                    <ctl:TabStackPanel Gap="0" MaxTabHeight="156"/>
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
