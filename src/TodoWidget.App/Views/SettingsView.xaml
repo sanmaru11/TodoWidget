@@ -196,7 +196,7 @@
                     <TextBlock Text="내려받기 (git)" Margin="0,0,12,0"/>
                     <Button Grid.Column="1" Style="{StaticResource IconButton}" HorizontalAlignment="Right" FontSize="12"
                             Padding="0,2" Command="{Binding OpenDownloadCommand}" ToolTip="{Binding DownloadUrl}"
-                            Content="{Binding DownloadUrl}" Foreground="#1F6F8B" Visibility="{Binding HasDownloadUrl, Converter={StaticResource BoolToVis}}"/>
+                            Content="릴리스 페이지 열기" Foreground="#1F6F8B" Visibility="{Binding HasDownloadUrl, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Grid.Column="1" Text="아직 주소가 없어요" FontSize="12" Foreground="{StaticResource TextSub}" HorizontalAlignment="Right">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
