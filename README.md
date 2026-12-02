@@ -2,6 +2,13 @@
 
 항상 위에 떠 있는 Windows 할 일 위젯입니다. 작은 창 하나에 탭별로 할 일을 모아 두고, 끝낸 일은 체크만 하면 됩니다.
 
+<p>
+  <img src="docs/images/main.png" alt="할 일 위젯 메인 화면" width="300">
+  <img src="docs/images/settings.png" alt="설정 화면" width="300">
+</p>
+
+> 스크린샷의 항목은 예시 데이터입니다.
+
 ## 받아서 실행하기
 
 1. [Releases](https://github.com/sanmaru11/TodoWidget/releases/latest)에서 최신 `TodoWidget-*-win-x64.zip`을 받아 풉니다.
