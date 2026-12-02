@@ -35,11 +35,16 @@ public class Tab
 
 public class TodoData
 {
+    /// <summary>저장 형식의 현재 버전. 모델 구조를 바꾸는 릴리스에서만 올리고, TodoMigrations에 이전 단계를 추가한다.</summary>
+    public static int CurrentVersion => TodoMigrations.CurrentVersion;
+
+    /// <summary>파일에 Version이 없으면 1(첫 릴리스)로 본다.</summary>
     public int Version { get; set; } = 1;
     public List<Tab> Tabs { get; set; } = new();
 
     public static TodoData CreateDefault() => new()
     {
+        Version = CurrentVersion,
         Tabs = { new Tab { Id = Guid.NewGuid().ToString("N"), Name = "할 일", ColorKey = "default" } }
     };
 }

@@ -8,6 +8,8 @@ public class LoadResult
     public TodoData Data { get; set; } = null!;
     public bool RecoveredFromBackup { get; set; }
     public string BackupName { get; set; } = "";
+    /// <summary>파일이 이 프로그램보다 새 버전이 만든 것이다(모르는 내용은 저장 때 빠지므로 원본을 따로 보관했다).</summary>
+    public bool NewerThanApp { get; set; }
 }
 
 public class TodoStore
@@ -15,8 +17,14 @@ public class TodoStore
     static readonly UTF8Encoding Utf8 = new(false);
     readonly string _folder;
     readonly IClock _clock;
+    readonly IReadOnlyList<Action<TodoData>> _steps;
 
-    public TodoStore(string folder, IClock clock) { _folder = folder; _clock = clock; }
+    public TodoStore(string folder, IClock clock, IReadOnlyList<Action<TodoData>>? steps = null)
+    {
+        _folder = folder;
+        _clock = clock;
+        _steps = steps ?? TodoMigrations.Steps;
+    }
 
     public string DataPath => Path.Combine(_folder, "todo.json");
     string SettingsPath => Path.Combine(_folder, "settings.json");
@@ -29,12 +37,34 @@ public class TodoStore
             return new LoadResult { Data = TodoData.CreateDefault() };
         try
         {
-            return new LoadResult { Data = ReadData(DataPath) };
+            var data = ReadData(DataPath);
+            var result = new LoadResult { Data = data };
+            var current = _steps.Count + 1;
+            if (data.Version > current)
+            {
+                // 새 버전이 만든 파일: 원본을 지켜 두고(이 버전은 모르는 필드를 저장 때 버린다) 그대로 읽는다
+                KeepCopy($"todo.from-v{data.Version}.json");
+                result.NewerThanApp = true;
+            }
+            else if (data.Version < current)
+            {
+                // 옛 형식: 바꾸기 전 원본을 보관한 뒤 올려서 바로 저장한다
+                KeepCopy($"todo.before-v{current}.json");
+                TodoMigrations.Apply(data, _steps);
+                Save(data);
+            }
+            return result;
         }
         catch (Exception e) when (e is JsonException || e is IOException || e is UnauthorizedAccessException)
         {
             return Recover();
         }
+    }
+
+    void KeepCopy(string name)
+    {
+        var target = Path.Combine(_folder, name);
+        if (!File.Exists(target)) File.Copy(DataPath, target); // 이미 있으면 처음 원본을 지키려고 덮어쓰지 않는다
     }
 
     static TodoData ReadData(string path)
@@ -65,7 +95,11 @@ public class TodoStore
         return new LoadResult { Data = TodoData.CreateDefault() };
     }
 
-    public void Save(TodoData d) => WriteAtomic(DataPath, TodoJson.Serialize(d));
+    public void Save(TodoData d)
+    {
+        d.Version = _steps.Count + 1;
+        WriteAtomic(DataPath, TodoJson.Serialize(d));
+    }
 
     void WriteAtomic(string path, string content)
     {

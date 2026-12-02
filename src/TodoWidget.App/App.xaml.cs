@@ -63,6 +63,8 @@ public partial class App : Application
 #endif
         if (load.RecoveredFromBackup)
             _vm.Notice = $"저장 파일을 읽지 못해 {load.BackupName} 백업을 불러왔어요";
+        else if (load.NewerThanApp)
+            _vm.Notice = "더 새로운 버전에서 저장한 파일이에요. 원본은 todo.from-v*.json으로 보관했어요";
 
         _window = new MainWindow(_vm);
         WindowPlacement.Restore(_window, settings);
