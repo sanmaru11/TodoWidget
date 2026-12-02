@@ -2,6 +2,12 @@
 
 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/) 형식을 따르고, 각 버전은 [Releases](https://github.com/sanmaru11/TodoWidget/releases)에 올라간 것과 같습니다.
 
+## [1.0.3] - 2026-12-02
+
+### 수정
+- 선택한 탭 아래에 네모난 회색 띠가 보이던 문제를 고쳤습니다(탭 그림자가 칸 경계에서 잘리던 것이 원인).
+- 탭이 많을 때(8개 정도) 이름이 "⋮"만 보여 구분할 수 없던 문제를 개선했습니다. 탭 안쪽 여백을 줄이고, 줄임 표시가 안 들어가면 첫 글자를 보여 줍니다.
+
 ## [1.0.2] - 2026-12-02
 
 ### 변경
@@ -26,6 +32,7 @@
 - 엑셀 내보내기(이번 달 / 최근 3개월 / 전체)
 - 저장 파일이 깨지면 가장 최근 백업에서 자동 복구
 
+[1.0.3]: https://github.com/sanmaru11/TodoWidget/releases/tag/v1.0.3
 [1.0.2]: https://github.com/sanmaru11/TodoWidget/releases/tag/v1.0.2
 [1.0.1]: https://github.com/sanmaru11/TodoWidget/releases/tag/v1.0.1
 [1.0.0]: https://github.com/sanmaru11/TodoWidget/releases/tag/v1.0.0
