@@ -1,0 +1,66 @@
+<Window x:Class="TodoWidget.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:TodoWidget.App.Views"
+        Title="할 일 위젯" Width="458" Height="588" MinHeight="408" MaxHeight="788"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        FontFamily="{StaticResource PageFont}" FontSize="13.5"
+        Foreground="{StaticResource TextMain}" UseLayoutRounding="True"
+        Topmost="{Binding Topmost}" Opacity="{Binding WindowOpacity}">
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding ClosePanelCommand}"/>
+        <KeyBinding Key="Left" Modifiers="Control" Command="{Binding PrevTabCommand}"/>
+        <KeyBinding Key="Right" Modifiers="Control" Command="{Binding NextTabCommand}"/>
+    </Window.InputBindings>
+    <!-- 바깥 24px는 그림자가 들어갈 투명 여백. 카드 폭 364 + 탭 줄 46 -->
+    <Grid Margin="24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="364"/>
+            <ColumnDefinition Width="46"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Background="White" CornerRadius="{StaticResource PageRadius}" Padding="20,20,20,18">
+            <Border.Effect>
+                <DropShadowEffect Color="#AA78BE" Opacity="0.22" BlurRadius="28" ShadowDepth="8" Direction="270"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 알림 줄(백업 복구 등) -->
+                <Border Grid.Row="0" Background="{StaticResource NoteBg}" CornerRadius="12" Padding="12,6,4,6" Margin="0,0,0,8"
+                        Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="24" Height="24"
+                                Content="✕" FontSize="11" Command="{Binding DismissNoticeCommand}" ToolTip="닫기"/>
+                        <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- 한 번에 하나만 보인다. 각 화면의 DataContext가 다르므로 Visibility는 바깥 Grid에 둔다 -->
+                <Grid Grid.Row="1" Visibility="{Binding ShowPage, Converter={StaticResource BoolToVis}}">
+                    <views:PageView DataContext="{Binding CurrentTab}"/>
+                </Grid>
+                <Grid Grid.Row="1" Visibility="{Binding ShowSettings, Converter={StaticResource BoolToVis}}">
+                    <views:SettingsView DataContext="{Binding SettingsPanel}"/>
+                </Grid>
+                <Grid Grid.Row="1" Visibility="{Binding ShowNewTab, Converter={StaticResource BoolToVis}}">
+                    <views:NewTabView DataContext="{Binding NewTabPanel}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <views:TabStrip Grid.Column="1" Margin="10,0,0,0"/>
+
+        <!-- 카드 아래 가장자리를 끌어 높이만 조절 -->
+        <Thumb Grid.Column="0" VerticalAlignment="Bottom" Height="8" Margin="28,0,28,0" Cursor="SizeNS"
+               Background="Transparent" DragDelta="Grip_DragDelta">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>

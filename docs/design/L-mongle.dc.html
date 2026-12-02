@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>L. 몽글몽글</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+body{margin:0}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #1C2026;outline-offset:2px}
+input[type=text]::placeholder{color:#9298A0}
+a{color:#1F6F8B}a:hover{color:#14495C}
+</style>
+</helmet>
+<div style="width:460px;height:800px;box-sizing:border-box;padding:30px 24px;background:#F6EEF6;font-family:'Gowun Batang',serif;display:flex;align-items:flex-start;justify-content:center">
+<div style="display:flex;align-items:stretch;opacity:{{winOpacity}}">
+  <div style="width:364px;height:540px;min-height:360px;max-height:740px;resize:vertical;overflow:hidden;background:#FFFFFF;border-radius:28px;box-shadow:0 18px 40px rgba(170,120,190,0.18), 0 2px 6px rgba(170,120,190,0.08);padding:20px 20px 18px;box-sizing:border-box;color:#3D3550;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column;gap:2px">
+    <sc-if value="{{settingsOpen}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-right:-10px;padding-right:10px">
+      <div style="display:flex;align-items:center;gap:8px;padding-bottom:6px">
+        <span style="flex:1;font-size:20px;font-weight:600">설정</span>
+        <button onClick="{{closeSettings}}" aria-label="설정 닫기" style="width:28px;height:28px;border:0;background:transparent;color:#6E747D;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;color:#6E747D;padding:8px 0 4px">창</div>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1">항상 다른 창 위에 두기</span><input type="checkbox" checked="{{setTop}}" onChange="{{onSetTop}}" style="margin:0;width:16px;height:16px;accent-color:{{accent}}"></label>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1">불투명도</span><input type="range" min="40" max="100" step="5" value="{{setOpacity}}" onChange="{{onSetOpacity}}" style="width:110px;accent-color:{{accent}}"><span style="width:36px;text-align:right;font-variant-numeric:tabular-nums;color:#6E747D;font-size:12px">{{setOpacity}}%</span></label>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1">Windows 시작할 때 같이 켜기</span><input type="checkbox" checked="{{setAuto}}" onChange="{{onSetAuto}}" style="margin:0;width:16px;height:16px;accent-color:{{accent}}"></label>
+
+      <div style="font-size:12px;font-weight:700;color:#6E747D;padding:12px 0 4px">단축키</div>
+      <div style="display:flex;padding:3px 0"><span style="flex:1">위젯 보이기 / 숨기기</span><span style="font-size:12px;border:1px solid #D9DEE4;border-radius:4px;padding:0 6px">Ctrl + Alt + T</span></div>
+      <div style="display:flex;padding:3px 0"><span style="flex:1">이전 / 다음 탭</span><span style="font-size:12px;border:1px solid #D9DEE4;border-radius:4px;padding:0 6px">Ctrl + ← / →</span></div>
+
+      <div style="font-size:12px;font-weight:700;color:#6E747D;padding:12px 0 4px">탭 관리</div>
+      <sc-for list="{{tabRows}}" as="r" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:6px;padding:2px 0">
+          <button onClick="{{r.cycleColor}}" aria-label="{{r.colorLabel}}" title="색 바꾸기" style="flex:none;width:18px;height:18px;border-radius:50%;border:1px solid rgba(20,40,60,0.2);background:{{r.color}};padding:0"></button>
+          <label style="flex:1;display:flex;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">탭 이름</span><input type="text" value="{{r.name}}" onChange="{{r.rename}}" style="flex:1;min-width:0;height:26px;border:0;border-bottom:1px solid #E2E4E1;padding:0;font-size:13px;background:transparent;color:inherit;font-family:inherit"></label>
+          <button onClick="{{r.up}}" aria-label="위로" style="flex:none;width:24px;height:26px;border:0;background:transparent;color:#6E747D;padding:0"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
+          <button onClick="{{r.down}}" aria-label="아래로" style="flex:none;width:24px;height:26px;border:0;background:transparent;color:#6E747D;padding:0"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+          <button onClick="{{r.remove}}" aria-label="{{r.removeLabel}}" style="flex:none;width:24px;height:26px;border:0;background:transparent;color:#B3261E;padding:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg></button>
+        </div>
+      </sc-for>
+      <sc-if value="{{confirmingDelete}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:4px;background:#FDECEA;border-radius:6px;font-size:12px;color:#7A1C16">
+          <span style="flex:1">{{deleteMsg}}</span>
+          <button onClick="{{confirmDelete}}" style="border:0;background:#B3261E;color:#fff;border-radius:4px;padding:3px 10px;font-size:12px">삭제</button>
+          <button onClick="{{cancelDelete}}" style="border:0;background:transparent;color:#7A1C16;font-size:12px">취소</button>
+        </div>
+      </sc-if>
+
+      <div style="font-size:12px;font-weight:700;color:#6E747D;padding:12px 0 4px">데이터</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="flex:1;min-width:0;font-size:12px;color:#4A4F57;overflow-wrap:anywhere">문서\할일위젯\todo.json</span><button style="flex:none;border:1px solid #D9DEE4;background:transparent;border-radius:4px;padding:2px 8px;font-size:12px;color:inherit">폴더 열기</button></div>
+      <label style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1">매일 자동 백업</span><input type="checkbox" checked="{{setBackup}}" onChange="{{onSetBackup}}" style="margin:0;width:16px;height:16px;accent-color:{{accent}}"></label>
+
+      <div style="font-size:12px;font-weight:700;color:#6E747D;padding:12px 0 4px">캐릭터</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="flex:1;color:#6E747D">이미지 없음</span><button style="flex:none;border:1px solid #D9DEE4;background:transparent;border-radius:4px;padding:2px 8px;font-size:12px;color:inherit">이미지 선택</button></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{creating}}" hint-placeholder-val="{{ false }}">
+      <div style="font-weight:600;font-size:18px;padding-bottom:12px">새 탭</div>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:#6A707A">이름
+        <input type="text" value="{{newTabName}}" onChange="{{onNewTabName}}" onKeyDown="{{onNewTabKey}}" placeholder="예: 프로젝트 이름" style="height:32px;border:0;border-bottom:1.5px solid #1C2026;padding:0;font-size:14px;font-weight:400;background:transparent;color:#1C2026">
+      </label>
+      <div style="font-size:11.5px;font-weight:600;color:#6A707A;padding-top:14px">색</div>
+      <div style="display:flex;gap:8px;padding-top:6px">
+        <sc-for list="{{swatches}}" as="w" hint-placeholder-count="6">
+          <button onClick="{{w.pick}}" aria-label="{{w.label}}" aria-pressed="{{w.on}}" style="{{w.style}}"></button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:14px;padding-top:18px">
+        <button onClick="{{createTab}}" style="height:32px;border:0;border-radius:4px;padding:0 16px;background:#3D3550;border-radius:999px;color:#FFFFFF;font-size:13px;font-weight:700">만들기</button>
+        <button onClick="{{cancelTab}}" style="height:32px;border:0;background:transparent;color:#6A707A;font-size:13px">취소</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;align-items:flex-start;gap:8px;padding-bottom:10px">
+      <span title="{{title}}" style="flex:1;min-width:0;font-weight:700;font-size:21px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{title}}</span>
+      <span style="font-size:12px;color:#6A707A;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:4px">{{progress}}</span>
+      <span style="display:flex;gap:0;flex:none">
+        <button aria-label="이전 탭" onClick="{{prev}}" style="width:28px;height:28px;border:0;background:transparent;color:#6A707A;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+        <button aria-label="다음 탭" onClick="{{next}}" style="width:28px;height:28px;border:0;background:transparent;color:#6A707A;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+      </span>
+    </div>
+
+    <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-right:-10px;padding-right:10px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <sc-if value="{{g.showCat}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 0 2px;font-size:13.5px;font-weight:700;color:#3D3550"><span>{{g.cat}}</span><span style="flex:1;height:0;border-top:2px dotted #D9CCE6"></span></div>
+      </sc-if>
+      <sc-for list="{{g.items}}" as="it" hint-placeholder-count="2">
+        <div style="position:relative;padding:4px 0;color:{{it.color}}">
+          <div onContextMenu="{{it.openMenu}}" style="display:flex;align-items:flex-start;gap:9px">
+            <input type="checkbox" aria-label="{{it.checkLabel}}" checked="{{it.checked}}" onChange="{{it.toggle}}" style="flex:none;margin:4px 0 0;width:14px;height:14px;accent-color:{{accent}};opacity:{{it.boxOpacity}}">
+            <span style="flex:1;display:flex;flex-direction:column;min-width:0">
+              <sc-if value="{{it.editing}}" hint-placeholder-val="{{ false }}">
+                <input type="text" value="{{editText}}" onChange="{{onEditText}}" onKeyDown="{{it.onEditKey}}" onBlur="{{it.saveEdit}}" aria-label="항목 내용 고치기" style="min-width:0;border:0;border-bottom:1.5px solid {{accent}};padding:0;font:inherit;background:transparent;color:#3D3550;outline:none">
+              </sc-if>
+              <sc-if value="{{it.notEditing}}" hint-placeholder-val="{{ true }}">
+                <span onDoubleClick="{{it.startEdit}}" title="더블클릭해서 고치기" style="cursor:text;text-decoration:{{it.deco}};text-decoration-color:#9298A0">{{it.text}}</span>
+              </sc-if>
+              <span style="font-size:11px;color:#6E747D;font-variant-numeric:tabular-nums">{{it.dates}}</span>
+            </span>
+            <sc-if value="{{it.hasTag}}" hint-placeholder-val="{{ false }}">
+              <span style="flex:none;white-space:nowrap;font-size:11px;font-weight:700;color:{{it.tagColor}};padding-top:2px">{{it.tag}}</span>
+            </sc-if>
+            <sc-if value="{{it.later}}" hint-placeholder-val="{{ false }}">
+              <span style="flex:none;white-space:nowrap;font-size:11px;color:#6E747D;padding-top:2px">나중에</span>
+            </sc-if>
+            <button onClick="{{it.toggleNotes}}" aria-label="{{it.noteLabel}}" aria-expanded="{{it.noteOpenStr}}" title="메모" style="{{it.noteBtnStyle}}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 2.5h9a1 1 0 0 1 1 1v6.5l-3.5 3.5h-6.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M13.5 10h-2.5a1 1 0 0 0-1 1v2.5M5.5 6h5M5.5 8.5h3"/></svg><sc-if value="{{it.hasNotes}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700">{{it.noteCount}}</span></sc-if></button>
+          </div>
+          <sc-if value="{{it.noteOpen}}" hint-placeholder-val="{{ false }}">
+            <div style="margin:6px 0 2px 23px;padding:8px 12px 6px;background:{{noteBg}};border-radius:14px;display:flex;flex-direction:column;gap:3px">
+              <sc-for list="{{it.notes}}" as="n" hint-placeholder-count="2">
+                <div style="display:flex;gap:10px;font-size:12.5px;line-height:1.5"><span style="flex:none;color:{{ink}};font-variant-numeric:tabular-nums">{{n.date}}</span><span style="flex:1;min-width:0;color:#3D3550">{{n.text}}</span></div>
+              </sc-for>
+              <div style="display:flex;gap:6px;align-items:center;padding-top:2px">
+                <input type="text" value="{{noteDraft}}" onChange="{{onNoteDraft}}" onKeyDown="{{it.onNoteKey}}" placeholder="메모나 아이디어 적기" aria-label="메모 입력" style="flex:1;min-width:0;height:26px;border:0;border-bottom:1px solid #C9B6D6;padding:0;background:transparent;font:inherit;font-size:12.5px;color:#3D3550">
+                <button onClick="{{it.addNote}}" style="flex:none;border:0;background:transparent;padding:0 2px;color:{{ink}};font-weight:700;font-size:12.5px">남기기</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{it.menuOpen}}" hint-placeholder-val="{{ false }}">
+            <div role="menu" onMouseLeave="{{closeMenu}}" style="position:absolute;right:0;top:24px;z-index:5;min-width:150px;background:#FFFFFF;border-radius:14px;box-shadow:0 12px 28px rgba(120,80,150,0.25);padding:6px;display:flex;flex-direction:column">
+              <button role="menuitem" onClick="{{it.menuEdit}}" style="{{menuItemStyle}}">고치기</button>
+              <button role="menuitem" onClick="{{it.menuMemo}}" style="{{menuItemStyle}}">메모 남기기</button>
+              <button role="menuitem" onClick="{{it.menuLater}}" style="{{menuItemStyle}}">{{it.laterLabel}}</button>
+              <button role="menuitem" onClick="{{it.menuKind}}" style="{{menuItemStyle}}">{{it.kindLabel}}</button>
+              <span style="height:1px;background:#EFE8F2;margin:4px 6px"></span>
+              <button role="menuitem" onClick="{{it.menuDelete}}" style="{{menuItemDanger}}">삭제</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{g.isEmpty}}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:11.5px;color:#8C9199;padding:2px 0 2px 23px">아직 항목 없음</div>
+      </sc-if>
+    </sc-for>
+
+    <sc-if value="{{canAddCat}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{catAdding}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;padding-top:10px">
+          <label style="flex:1;display:flex;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">새 분류 이름</span>
+            <input type="text" value="{{catDraft}}" onChange="{{onCatDraft}}" onKeyDown="{{onCatKey}}" placeholder="분류 이름 (예: 테스트)" style="flex:1;min-width:0;height:28px;border:0;border-bottom:1px solid #9298A0;padding:0;font-size:12.5px;background:transparent;color:inherit">
+          </label>
+          <button onClick="{{addCategory}}" style="height:28px;border:0;background:transparent;padding:0 2px;color:{{ink}};font-size:12.5px;font-weight:700">만들기</button>
+          <button onClick="{{cancelCat}}" style="height:28px;border:0;background:transparent;padding:0 2px;color:#6E747D;font-size:12.5px">취소</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{notCatAdding}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{startCat}}" style="align-self:flex-start;margin-top:8px;border:0;background:transparent;padding:4px 0;font-size:12px;color:#6E747D;display:flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>분류 추가</button>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{isStudy}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:2px"><span style="font-weight:600">[스터디 이름]</span><span style="font-weight:600;color:{{ink}}">3장까지</span></div>
+      <div style="font-size:12.5px;color:#4A4F57">다음엔 3.4절부터</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:12px 0 2px;font-size:11.5px;font-weight:600;color:#6A707A"><span>기록</span><span style="flex:1;height:1px;background:#E2E4E1"></span></div>
+      <div style="display:flex;gap:12px;font-size:12.5px;color:#4A4F57"><span style="color:#8C9199;font-variant-numeric:tabular-nums">11/30</span><span>3장 끝</span></div>
+      <div style="display:flex;gap:12px;font-size:12.5px;color:#4A4F57"><span style="color:#8C9199;font-variant-numeric:tabular-nums">11/23</span><span>2장 끝</span></div>
+    </sc-if>
+
+    <sc-if value="{{hasArchive}}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{toggleDone}}" aria-expanded="{{showDone}}" style="align-self:flex-start;margin-top:10px;border:0;background:transparent;padding:4px 0;font-size:12px;color:#6E747D;text-decoration:underline;text-underline-offset:3px">{{archiveLabel}}</button>
+      <sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:2px;padding:4px 0 0 10px;border-left:1.5px solid #E2E4E1">
+          <sc-for list="{{archive}}" as="a" hint-placeholder-count="2">
+            <div style="font-size:11.5px;font-weight:600;color:#6A707A;padding-top:4px;font-variant-numeric:tabular-nums">{{a.date}}</div>
+            <sc-for list="{{a.items}}" as="r" hint-placeholder-count="1">
+              <label style="display:flex;align-items:flex-start;gap:9px;padding:2px 0;color:#6E747D">
+                <input type="checkbox" checked="{{ true }}" onChange="{{r.restore}}" aria-label="완료 취소" style="margin:3px 0 0;width:14px;height:14px;accent-color:{{accent}}">
+                <span style="flex:1;display:flex;flex-direction:column;min-width:0"><span>{{r.text}}</span><span style="font-size:11px;font-variant-numeric:tabular-nums">{{r.meta}}</span></span>
+              </label>
+            </sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    </div>
+    <div style="height:8px;flex:none"></div>
+    <sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px 14px;background:#3D3550;color:#FFFFFF;border-radius:999px;font-size:12.5px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">"{{undoText}}" 지웠어요</span>
+        <button onClick="{{undo}}" style="flex:none;border:0;background:transparent;color:#FFD6C4;font-weight:700;font-size:12.5px;padding:0">되돌리기</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{canAdd}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:4px;padding-top:6px">
+        <div style="display:flex;align-items:center;gap:8px;border-radius:16px;padding:2px 8px 2px 14px;background:#F7F2F8">
+          <label style="flex:1;display:flex;min-width:0"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">새 항목</span>
+            <input type="text" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onKey}}" placeholder="＋ 새 항목 쓰고 Enter" style="flex:1;min-width:0;height:30px;border:0;padding:0;font-size:13px;background:transparent;color:#1C2026">
+          </label>
+          <button onClick="{{add}}" style="height:30px;border:0;background:transparent;padding:0 2px;color:{{ink}};font-size:13px;font-weight:700">추가</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;align-items:center;font-size:11.5px;color:#6A707A;white-space:nowrap">
+          <sc-if value="{{hasCats}}" hint-placeholder-val="{{ true }}">
+            <label style="display:flex;align-items:center;gap:2px">분류
+              <select value="{{draftCat}}" onChange="{{onCat}}" style="max-width:120px;height:26px;border:0;font-size:11.5px;font-weight:600;background:transparent;color:#1C2026">
+                <sc-for list="{{catOptions}}" as="c" hint-placeholder-count="3"><option value="{{c.value}}">{{c.label}}</option></sc-for>
+              </select>
+            </label>
+          </sc-if>
+          <label style="display:flex;align-items:center;gap:2px">종류
+            <select value="{{draftTag}}" onChange="{{onTag}}" style="height:26px;border:0;font-size:11.5px;font-weight:600;background:transparent;color:#1C2026">
+              <option value="">일반</option><option value="요청">요청</option><option value="이슈">이슈</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:5px;margin-left:auto;flex:none"><input type="checkbox" checked="{{draftLater}}" onChange="{{onLater}}" style="margin:0;accent-color:{{accent}}">나중에</label>
+        </div>
+        <sc-if value="{{newCatMode}}" hint-placeholder-val="{{ false }}">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#6A707A">새 분류 이름
+            <input type="text" value="{{newCatName}}" onChange="{{onNewCatName}}" onKeyDown="{{onKey}}" placeholder="예: 테스트" style="flex:1;min-width:0;height:26px;border:0;border-bottom:1px solid #9298A0;padding:0;font-size:12px;background:transparent;color:#1C2026">
+          </label>
+        </sc-if>
+      </div>
+    </sc-if>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;padding:24px 0 16px 10px;min-height:0">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+      <button onClick="{{t.pick}}" title="{{t.name}}" aria-label="{{t.label}}" aria-pressed="{{t.active}}" style="{{t.style}}">
+        <span style="writing-mode:vertical-rl;font-size:12px;font-weight:600;letter-spacing:0.04em;flex:0 1 auto;min-height:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{t.name}}</span>
+        <sc-if value="{{t.hasNew}}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:6px;height:6px;border-radius:50%;background:#E0481F" aria-hidden="true"></span></sc-if>
+      </button>
+    </sc-for>
+    <button onClick="{{startTab}}" aria-label="탭 추가" style="flex:none;width:34px;height:34px;border:1.5px dashed #C9B6D6;border-radius:999px;background:#FFFFFF;color:#7A6B8C;display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+    <button onClick="{{openSettings}}" aria-label="설정" aria-pressed="{{settingsPressed}}" style="{{gearStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":460,"height":800}}'>
+const PALETTE = [
+  { name: '복숭아', color: '#FFD6C4', mid: '#F08A5D', ink: '#9A4A26' },
+  { name: '라일락', color: '#DDD3FF', mid: '#8A6FE8', ink: '#5338B0' },
+  { name: '분홍', color: '#FFD3E6', mid: '#E8609A', ink: '#A1265A' },
+  { name: '하늘', color: '#C4ECF7', mid: '#3AAFD6', ink: '#1A6F8C' },
+  { name: '버터', color: '#FFEFA6', mid: '#E8B21A', ink: '#7D5C00' },
+  { name: '민트', color: '#C6F0DC', mid: '#3FB98A', ink: '#1E7656' }
+];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      i: 1, editKey: '', editText: '', menuKey: '', noteKey: 'cimfs:0', noteDraft: '', undoItem: null, settings: false, pendingDelete: -1, setTop: true, setOpacity: 95, setAuto: true, setBackup: true, catAdding: false, catDraft: '', draft: '', draftCat: '', draftTag: '', draftLater: false, newCatName: '', creating: false, newTabName: '', newTabColor: 0,
+      pages: [
+        { id: 'general', kind: 'project', name: '할 일', color: '#ECE6F0', mid: '#9A8AAE', ink: '#5E5070', cats: [], items: [
+          { text: '[업무 항목]', cat: '', added: '11/28', done: null, tag: '', later: false },
+          { text: '[업무 항목]', cat: '', added: '12/01', done: null, tag: '', later: false },
+          { text: '[장기 업무]', cat: '', added: '11/10', done: null, tag: '', later: true }
+        ] },
+        { id: 'cimfs', kind: 'project', name: 'CIMFS-T24', color: '#C4ECF7', mid: '#3AAFD6', ink: '#1A6F8C', cats: ['기능 구현', 'UI/UX 디자인', '문서 작업'], items: [
+          { text: '4전극법 / 2전극법 측정 구현', cat: '기능 구현', added: '11/20', done: null, tag: '', later: false, notes: [{ date: '11/25', text: '2전극법은 기존 측정 루틴 재사용 가능할 듯' }, { date: '12/01', text: '4전극법 전류 인가 순서 FW팀과 확인 필요' }] },
+          { text: 'FW timeout 최대 시간 증가', cat: '기능 구현', added: '12/01', done: null, tag: '요청', later: false, notes: [] },
+          { text: '측정 결과 저장 경로 오류', cat: '기능 구현', added: '11/24', done: '11/28', tag: '이슈', later: false },
+          { text: '[디자인 항목]', cat: 'UI/UX 디자인', added: '11/12', done: '11/19', tag: '', later: false },
+          { text: '[문서 항목]', cat: '문서 작업', added: '11/26', done: null, tag: '', later: false },
+          { text: '[장기 업무]', cat: '문서 작업', added: '11/05', done: null, tag: '', later: true }
+        ] },
+        { id: 'teer', kind: 'project', name: 'TEER SW 측정 분석 기능 개선 프로젝트', color: '#FFEFA6', mid: '#E8B21A', ink: '#7D5C00', cats: ['문서 작업', '기능 구현'], items: [
+          { text: '[문서 항목]', cat: '문서 작업', added: '11/27', done: null, tag: '', later: false },
+          { text: '[기능 항목]', cat: '기능 구현', added: '11/18', done: null, tag: '', later: false },
+          { text: '[기능 항목]', cat: '기능 구현', added: '11/18', done: null, tag: '', later: false }
+        ] },
+        { id: 'study', kind: 'project', name: '스터디', color: '#C6F0DC', mid: '#3FB98A', ink: '#1E7656', cats: [], items: [
+          { text: '[스터디 내용] 3장 끝내기', cat: '', added: '11/23', done: null, tag: '', later: false, notes: [{ date: '11/30', text: '3.3절까지 읽음, 다음엔 3.4절부터' }] }
+        ] }
+      ]
+    };
+  }
+  saveEdit(pi, idx) {
+    const t = (this.state.editText || '').trim();
+    if (t) this.updateItems(pi, (arr) => arr.map((x, k) => k === idx ? Object.assign({}, x, { text: t }) : x));
+    this.setState({ editKey: '' });
+  }
+  addNote(pi, idx) {
+    const t = (this.state.noteDraft || '').trim();
+    if (!t) return;
+    this.updateItems(pi, (arr) => arr.map((x, k) => k === idx ? Object.assign({}, x, { notes: (x.notes || []).concat([{ date: '12/02', text: t }]) }) : x));
+    this.setState({ noteDraft: '' });
+  }
+  deleteItem(pi, idx) {
+    const item = this.state.pages[pi].items[idx];
+    this.updateItems(pi, (arr) => arr.filter((x, k) => k !== idx));
+    if (this._undoTimer) clearTimeout(this._undoTimer);
+    this._undoTimer = setTimeout(() => this.setState({ undoItem: null }), 5000);
+    this.setState({ menuKey: '', noteKey: '', editKey: '', undoItem: { pi: pi, idx: idx, item: item } });
+  }
+  componentWillUnmount() { if (this._undoTimer) clearTimeout(this._undoTimer); }
+  addCategory() {
+    const s = this.state;
+    const name = (s.catDraft || '').trim();
+    if (!name) return;
+    const page = s.pages[s.i];
+    if (page.cats.indexOf(name) < 0) {
+      const pages = s.pages.map((pg, k) => k === s.i ? Object.assign({}, pg, { cats: pg.cats.concat([name]) }) : pg);
+      this.setState({ pages: pages, catAdding: false, catDraft: '', draftCat: name });
+    } else {
+      this.setState({ catAdding: false, catDraft: '', draftCat: name });
+    }
+  }
+  moveTab(k, d) {
+    const s = this.state;
+    const j = k + d;
+    if (j < 0 || j >= s.pages.length) return;
+    const pages = s.pages.slice();
+    const t = pages[k]; pages[k] = pages[j]; pages[j] = t;
+    let i = s.i;
+    if (i === k) i = j; else if (i === j) i = k;
+    this.setState({ pages: pages, i: i });
+  }
+  deleteTab(k) {
+    const s = this.state;
+    if (k < 0 || s.pages.length <= 1) { this.setState({ pendingDelete: -1 }); return; }
+    const pages = s.pages.filter((p, j) => j !== k);
+    let i = s.i;
+    if (i >= pages.length) i = pages.length - 1;
+    this.setState({ pages: pages, i: i, pendingDelete: -1 });
+  }
+  createTab() {
+    const s = this.state;
+    const name = (s.newTabName || '').trim();
+    if (!name) return;
+    const c = PALETTE[s.newTabColor];
+    const pages = s.pages.concat([{ id: 'p' + Date.now(), kind: 'project', name: name, color: c.color, mid: c.mid, ink: c.ink, cats: [], items: [] }]);
+    this.setState({ pages: pages, i: pages.length - 1, creating: false, newTabName: '', draftCat: '', showDone: false });
+  }
+  updateItems(pi, fn) {
+    const pages = this.state.pages.map((p, k) => k === pi ? Object.assign({}, p, { items: fn(p.items) }) : p);
+    this.setState({ pages: pages });
+  }
+  addItem() {
+    const TODAY = '12/02';
+    const s = this.state;
+    const text = (s.draft || '').trim();
+    if (!text) return;
+    const page = s.pages[s.i];
+    let cat = '';
+    let cats = page.cats;
+    if (page.kind === 'project') {
+      const sel = s.draftCat || (page.cats[0] || '__new');
+      if (sel === '__new') {
+        cat = (s.newCatName || '').trim();
+        if (cat && cats.indexOf(cat) < 0) cats = cats.concat([cat]);
+      } else if (sel !== '__none') { cat = sel; }
+    }
+    const pages = s.pages.map((pg, k) => k === s.i ? Object.assign({}, pg, { cats: cats, items: pg.items.concat([{ text: text, cat: cat, added: TODAY, done: null, tag: s.draftTag, later: s.draftLater }]) }) : pg);
+    this.setState({ pages: pages, draft: '', draftTag: '', draftLater: false, newCatName: '', draftCat: cat || s.draftCat, addOpen: false });
+  }
+  renderVals() {
+    const TODAY = '12/02';
+    const s = this.state;
+    const i = s.i;
+    const page = s.pages[i];
+    const order = page.cats.concat(['']);
+    const groups = order.map((cat) => {
+      const items = [];
+      page.items.forEach((it, idx) => {
+        if (it.cat !== cat) return;
+        if (it.done && it.done !== TODAY) return;
+        const isDone = !!it.done;
+        const key = page.id + ':' + idx;
+        const notes = it.notes || [];
+        items.push({
+          text: it.text,
+          checked: isDone,
+          deco: isDone ? 'line-through' : 'none',
+          color: isDone ? '#8C9199' : (it.later ? '#6E747D' : '#1C2026'),
+          boxOpacity: it.later && !isDone ? 0.55 : 1,
+          dates: isDone ? (it.added + ' 추가, ' + it.done + ' 완료') : (it.added + ' 추가'),
+          hasTag: !!it.tag,
+          tag: it.tag,
+          tagColor: isDone ? '#A9AEB5' : (it.tag === '이슈' ? '#B3261E' : '#B24A17'),
+          later: it.later && !isDone,
+          checkLabel: it.text + (isDone ? ' 완료 취소' : ' 완료'),
+          editing: s.editKey === key,
+          notEditing: s.editKey !== key,
+          startEdit: () => this.setState({ editKey: key, editText: it.text, menuKey: '' }),
+          saveEdit: () => this.saveEdit(i, idx),
+          onEditKey: (e) => { if (e.key === 'Enter') this.saveEdit(i, idx); if (e.key === 'Escape') this.setState({ editKey: '' }); },
+          notes: notes,
+          hasNotes: notes.length > 0,
+          noteCount: notes.length,
+          noteOpen: s.noteKey === key,
+          noteOpenStr: s.noteKey === key ? 'true' : 'false',
+          noteLabel: notes.length ? ('메모 ' + notes.length + '개 보기') : '메모 남기기',
+          noteBtnStyle: 'flex:none;display:flex;align-items:center;gap:2px;height:24px;border:0;border-radius:999px;padding:0 4px;background:' + (s.noteKey === key ? page.color : 'transparent') + ';color:' + (notes.length ? page.ink : '#B4A9C2'),
+          toggleNotes: () => this.setState({ noteKey: s.noteKey === key ? '' : key, noteDraft: '', menuKey: '' }),
+          onNoteKey: (e) => { if (e.key === 'Enter') this.addNote(i, idx); },
+          addNote: () => this.addNote(i, idx),
+          menuOpen: s.menuKey === key,
+          openMenu: (e) => { e.preventDefault(); this.setState({ menuKey: key }); },
+          menuEdit: () => this.setState({ editKey: key, editText: it.text, menuKey: '' }),
+          menuMemo: () => this.setState({ noteKey: key, noteDraft: '', menuKey: '' }),
+          laterLabel: it.later ? '지금 할 일로' : '나중에로',
+          menuLater: () => { this.updateItems(i, (arr) => arr.map((x, k) => k === idx ? Object.assign({}, x, { later: !x.later }) : x)); this.setState({ menuKey: '' }); },
+          kindLabel: '종류: ' + (it.tag || '일반') + ' → ' + ({ '': '요청', '요청': '이슈', '이슈': '일반' })[it.tag || ''],
+          menuKind: () => { const nx = ({ '': '요청', '요청': '이슈', '이슈': '' })[it.tag || '']; this.updateItems(i, (arr) => arr.map((x, k) => k === idx ? Object.assign({}, x, { tag: nx }) : x)); this.setState({ menuKey: '' }); },
+          menuDelete: () => this.deleteItem(i, idx),
+          toggle: () => this.updateItems(i, (arr) => arr.map((x, k) => k === idx ? Object.assign({}, x, { done: x.done ? null : TODAY }) : x))
+        });
+      });
+      return { cat: cat, showCat: !!cat, isEmpty: !!cat && items.length === 0, items: items };
+    });
+    const tabs = s.pages.map((p, k) => {
+      const active = k === i;
+      const left = p.items.filter((x) => !x.done).length;
+      const hasNew = p.items.some((x) => !x.done && x.tag === '요청');
+      return {
+        name: p.name, left: left, hasNew: hasNew, active: active ? 'true' : 'false',
+        label: p.name + (hasNew ? ', 새 요청 있음' : ''),
+        pick: () => this.setState({ i: k, draftCat: '', showDone: false, creating: false, catAdding: false, settings: false, pendingDelete: -1, editKey: '', menuKey: '', noteKey: '' }),
+        style: 'flex:1 1 0;min-height:0;max-height:150px;overflow:hidden;width:' + (active ? 38 : 34) + 'px;border:' + (active ? '2px solid #FFFFFF' : '0') + ';border-radius:999px;padding:14px 0 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#3D3550;background:' + p.color + ';box-shadow:' + (active ? '0 8px 18px rgba(170,120,190,0.28)' : '0 3px 8px rgba(170,120,190,0.14)')
+      };
+    });
+    const pastIdx = [];
+    page.items.forEach((x, idx) => { if (x.done && x.done !== TODAY) pastIdx.push(idx); });
+    const dates = [];
+    pastIdx.forEach((idx) => { const d = page.items[idx].done; if (dates.indexOf(d) < 0) dates.push(d); });
+    dates.sort().reverse();
+    const archive = dates.map((d) => ({
+      date: d + ' 완료',
+      items: pastIdx.filter((idx) => page.items[idx].done === d).map((idx) => {
+        const x = page.items[idx];
+        return {
+          text: x.text,
+          meta: (x.cat ? x.cat + ', ' : '') + x.added + ' 추가' + (x.tag ? ', ' + x.tag : ''),
+          restore: () => this.updateItems(i, (arr) => arr.map((y, k) => k === idx ? Object.assign({}, y, { done: null }) : y))
+        };
+      })
+    }));
+    const doneCount = page.items.filter((x) => x.done).length;
+    const openCount = page.items.filter((x) => !x.done).length;
+    return {
+      archive: archive,
+      hasArchive: archive.length > 0,
+      showDone: !!s.showDone,
+      archiveLabel: (s.showDone ? '지난 완료 접기' : '지난 완료 ' + pastIdx.length + '개 보기'),
+      toggleDone: () => this.setState({ showDone: !s.showDone }),
+      tabs: tabs,
+      groups: page.kind === 'study' ? [] : groups,
+      title: page.name,
+      color: page.color,
+      accent: page.mid,
+      ink: page.ink,
+      progress: page.items.length ? (page.items.length + '개 중 ' + doneCount + '개 완료') : '',
+      isStudy: page.kind === 'study',
+      canAdd: page.kind !== 'study',
+      hasCats: page.kind === 'project',
+      catOptions: page.cats.map((c) => ({ value: c, label: c })).concat(page.cats.length ? [] : [{ value: '__none', label: '분류 없음' }]).concat([{ value: '__new', label: '＋ 새 분류' }]),
+      newCatMode: page.kind === 'project' && (s.draftCat || (page.cats[0] || '__new')) === '__new',
+      newCatName: s.newCatName,
+      onNewCatName: (e) => this.setState({ newCatName: e.target.value }),
+      canAddCat: page.kind === 'project',
+      catAdding: !!s.catAdding,
+      notCatAdding: !s.catAdding,
+      catDraft: s.catDraft,
+      onCatDraft: (e) => this.setState({ catDraft: e.target.value }),
+      onCatKey: (e) => { if (e.key === 'Enter') this.addCategory(); if (e.key === 'Escape') this.setState({ catAdding: false }); },
+      addCategory: () => this.addCategory(),
+      startCat: () => this.setState({ catAdding: true, catDraft: '' }),
+      cancelCat: () => this.setState({ catAdding: false }),
+      addOpen: !!s.addOpen,
+      openAdd: () => this.setState({ addOpen: true }),
+      closeAdd: () => this.setState({ addOpen: false }),
+      editText: s.editText,
+      onEditText: (e) => this.setState({ editText: e.target.value }),
+      noteDraft: s.noteDraft,
+      onNoteDraft: (e) => this.setState({ noteDraft: e.target.value }),
+      noteBg: '#F8F4FA',
+      closeMenu: () => this.setState({ menuKey: '' }),
+      menuItemStyle: 'border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:10px;font-size:13px;color:#3D3550;cursor:pointer',
+      menuItemDanger: 'border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:10px;font-size:13px;color:#B3261E;cursor:pointer',
+      hasUndo: !!s.undoItem,
+      undoText: s.undoItem ? s.undoItem.item.text : '',
+      undo: () => { const u = s.undoItem; if (!u) return; this.updateItems(u.pi, (arr) => { const a = arr.slice(); a.splice(u.idx, 0, u.item); return a; }); this.setState({ undoItem: null }); },
+      settingsOpen: !!s.settings,
+      settingsPressed: s.settings ? 'true' : 'false',
+      openSettings: () => this.setState({ settings: !s.settings, creating: false, pendingDelete: -1 }),
+      closeSettings: () => this.setState({ settings: false, pendingDelete: -1 }),
+      gearStyle: 'flex:none;width:34px;height:34px;border:0;border-radius:999px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(170,120,190,0.14);' + (s.settings ? 'background:#3D3550;color:#FFFFFF' : 'background:#FFFFFF;color:#7A6B8C'),
+      setTop: s.setTop, setOpacity: s.setOpacity, setAuto: s.setAuto, setBackup: s.setBackup,
+      winOpacity: s.setOpacity / 100,
+      onSetTop: (e) => this.setState({ setTop: e.target.checked }),
+      onSetAuto: (e) => this.setState({ setAuto: e.target.checked }),
+      onSetBackup: (e) => this.setState({ setBackup: e.target.checked }),
+      onSetOpacity: (e) => this.setState({ setOpacity: Number(e.target.value) }),
+      tabRows: s.pages.map((p, k) => ({
+        name: p.name, color: p.color,
+        colorLabel: p.name + ' 색 바꾸기',
+        removeLabel: p.name + ' 탭 삭제',
+        rename: (e) => this.setState({ pages: this.state.pages.map((q, j) => j === k ? Object.assign({}, q, { name: e.target.value }) : q) }),
+        cycleColor: () => {
+          const cur = PALETTE.findIndex((c) => c.color === p.color);
+          const nx = PALETTE[(cur + 1) % PALETTE.length];
+          this.setState({ pages: this.state.pages.map((q, j) => j === k ? Object.assign({}, q, { color: nx.color, mid: nx.mid, ink: nx.ink }) : q) });
+        },
+        up: () => this.moveTab(k, -1),
+        down: () => this.moveTab(k, 1),
+        remove: () => this.setState({ pendingDelete: k })
+      })),
+      confirmingDelete: s.pendingDelete >= 0,
+      deleteMsg: s.pendingDelete >= 0 && s.pages[s.pendingDelete] ? ('"' + s.pages[s.pendingDelete].name + '" 탭과 안의 항목 ' + s.pages[s.pendingDelete].items.length + '개를 지울까요?') : '',
+      confirmDelete: () => this.deleteTab(s.pendingDelete),
+      cancelDelete: () => this.setState({ pendingDelete: -1 }),
+      creating: s.creating,
+      notCreating: !s.creating,
+      showPage: !s.creating && !s.settings,
+      newTabName: s.newTabName,
+      onNewTabName: (e) => this.setState({ newTabName: e.target.value }),
+      onNewTabKey: (e) => { if (e.key === 'Enter') this.createTab(); },
+      swatches: PALETTE.map((c, k) => ({
+        label: c.name + (k === s.newTabColor ? ', 선택됨' : ''),
+        on: k === s.newTabColor ? 'true' : 'false',
+        pick: () => this.setState({ newTabColor: k }),
+        style: 'width:30px;height:30px;border-radius:50%;cursor:pointer;background:' + c.color + ';border:' + (k === s.newTabColor ? '2.5px solid #1C2026' : '1px solid rgba(20,40,60,0.15)')
+      })),
+      startTab: () => this.setState({ settings: false, creating: true, newTabName: '', newTabColor: 0 }),
+      cancelTab: () => this.setState({ creating: false }),
+      createTab: () => this.createTab(),
+      draft: s.draft,
+      draftCat: s.draftCat || (page.cats[0] || '__new'),
+      draftTag: s.draftTag,
+      draftLater: s.draftLater,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      onCat: (e) => this.setState({ draftCat: e.target.value }),
+      onTag: (e) => this.setState({ draftTag: e.target.value }),
+      onLater: (e) => this.setState({ draftLater: e.target.checked }),
+      onKey: (e) => { if (e.key === 'Enter') this.addItem(); },
+      add: () => this.addItem(),
+      prev: () => this.setState({ i: (i + s.pages.length - 1) % s.pages.length, draftCat: '', showDone: false, creating: false, catAdding: false, settings: false, pendingDelete: -1, editKey: '', menuKey: '', noteKey: '' }),
+      next: () => this.setState({ i: (i + 1) % s.pages.length, draftCat: '', showDone: false, creating: false, catAdding: false, settings: false, pendingDelete: -1, editKey: '', menuKey: '', noteKey: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

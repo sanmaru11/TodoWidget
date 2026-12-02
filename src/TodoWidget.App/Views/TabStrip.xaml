@@ -1,0 +1,39 @@
+<UserControl x:Class="TodoWidget.App.Views.TabStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:TodoWidget.App.Controls"
+             Background="Transparent" MouseWheel="TabStrip_MouseWheel">
+    <Grid Margin="0,24,0,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 탭 줄의 높이는 페이지 높이를 넘지 않는다. 많아지면 나눠 갖고 줄어든다 -->
+        <ItemsControl ItemsSource="{Binding Tabs}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ctl:TabStackPanel Gap="8" MaxTabHeight="150"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Style="{StaticResource TabButton}" ToolTip="{Binding Name}"
+                            Command="{Binding DataContext.SelectTabCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding}">
+                        <ctl:VerticalText Text="{Binding Name}" Foreground="{StaticResource TextMain}" HorizontalAlignment="Center"/>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+                <StackPanel Grid.Row="1" Margin="0,8,0,0" HorizontalAlignment="Center">
+            <Button Style="{StaticResource RoundDashedButton}" ToolTip="탭 추가" AutomationProperties.Name="탭 추가" Command="{Binding ShowNewTabFormCommand}">
+                <Path Data="M8,3 V13 M3,8 H13" Stroke="#7A6B8C" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Button>
+            <Button Style="{StaticResource RoundDashedButton}" ToolTip="설정" AutomationProperties.Name="설정" Margin="0,8,0,0" Command="{Binding ToggleSettingsCommand}">
+                <TextBlock Text="⚙" FontFamily="Segoe UI Symbol" FontSize="16" Foreground="#7A6B8C"/>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

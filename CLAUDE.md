@@ -1,0 +1,25 @@
+# TodoWidget (할 일 위젯)
+
+개인용 Windows 할 일 위젯. 항상 위에 떠 있는 WPF 앱.
+
+## 문서
+- 설계: `docs/superpowers/specs/2026-12-02-todo-widget-design.md`
+- 구현 계획: `docs/superpowers/plan/2026-12-02-todo-widget.md` — Task 1부터 순서대로 진행
+- 화면 시안: `docs/design/L-mongle.dc.html` (L. 몽글몽글). 색상, 글꼴, 크기, 둥근 모서리, 배치는 이 파일 값을 따른다. 캔버스 전용 형식이라 브라우저로는 열리지 않으니 코드로 읽어서 참고한다.
+
+## 규칙
+- C# 7.3 문법만 사용한다. switch 식, 새 패턴 매칭(속성/튜플/관계 패턴), using 선언, nullable 참조 형식, 기본 인터페이스 메서드, `??=`, 인덱스/범위(`^1`, `..`) 등 C# 8.0 이상 기능은 쓰지 않는다. 모든 csproj에 `<LangVersion>7.3</LangVersion>`.
+- App은 .NET Framework 4.8 WPF, Core는 netstandard2.0, 테스트는 net8.0 xUnit.
+- 화면에 나오는 한국어 문구는 설계 문서에 적힌 그대로 쓴다.
+- 상태는 완료 / 진행 중 / 보류(=나중에) 세 가지뿐이다. 지연·목표일은 만들지 않는다.
+- 탭에는 숫자를 표시하지 않는다. 모든 탭은 같은 종류다.
+- 규칙 로직(날짜, 완료 이동, 분류·탭 조작, 저장, 엑셀)은 Core에 두고 테스트를 먼저 쓴다. "오늘"은 `IClock`으로 주입한다.
+
+## 버전 관리
+- 아직 git 저장소가 아니다(`git init` 전). 저장소를 만들면 아래 규칙을 따른다.
+- 커밋은 Task 하나(또는 그 안의 의미 있는 단위)마다 한다. 계획 문서의 각 Task 마지막 "커밋" 단계가 기준이다.
+- 커밋 메시지는 한국어, `type(scope): 내용` 형식. type은 feat / fix / refactor / test / docs / chore, scope는 core / app / docs 등. 예: `feat(core): 보드 규칙과 편집 연산`
+- 테스트가 모두 통과한 상태에서만 커밋한다(`dotnet test`).
+- `.gitignore`에 `bin/`, `obj/`, `.vs/`, 배포 산출물을 넣는다. 사용자 데이터(`문서\TodoWidget\`)는 저장소 밖에 있으므로 올라가지 않는다.
+- 글꼴 파일(`src/TodoWidget.App/Fonts/*.ttf`, 합계 약 16MB)은 저장소에 포함한다(OFL 라이선스, 빌드에 필요).
+- 설계·계획 문서를 바꾸면 같은 커밋에 코드와 함께 넣어 서로 어긋나지 않게 한다.

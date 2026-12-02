@@ -1,0 +1,118 @@
+<UserControl x:Class="TodoWidget.App.Views.ItemRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="0,4">
+        <!-- 오른쪽 클릭 메뉴는 이 줄 전체에 붙는다 -->
+        <Grid Background="Transparent">
+            <Grid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="고치기" Command="{Binding BeginEditCommand}"/>
+                    <MenuItem Header="메모 남기기" Command="{Binding OpenNotesCommand}"/>
+                    <MenuItem Header="{Binding LaterMenuText}" Command="{Binding ToggleLaterCommand}"/>
+                    <MenuItem Header="{Binding KindMenuText}" Command="{Binding CycleKindCommand}"/>
+                    <Separator/>
+                    <MenuItem Header="삭제" Foreground="#B3261E" Command="{Binding DeleteCommand}"/>
+                </ContextMenu>
+            </Grid.ContextMenu>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <CheckBox Style="{StaticResource MongleCheck}" Tag="{Binding MidBrush}" VerticalAlignment="Top" Margin="0,2,9,0"
+                      IsChecked="{Binding IsDone, Mode=OneWay}" Command="{Binding ToggleDoneCommand}"/>
+
+            <!-- 내용만 줄바꿈한다. 오른쪽 표시는 쪼개지지 않는다 -->
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{Binding TextBrush}" ToolTip="더블클릭해서 고치기"
+                           LineHeight="21.6" LineStackingStrategy="BlockLineHeight"
+                           Visibility="{Binding IsEditing, Converter={StaticResource InvBoolToVis}}">
+                    <TextBlock.InputBindings>
+                        <MouseBinding Gesture="LeftDoubleClick" Command="{Binding BeginEditCommand}"/>
+                    </TextBlock.InputBindings>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Border BorderBrush="{Binding Tab.MidBrush}" BorderThickness="0,0,0,1.5"
+                        Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}">
+                    <TextBox Style="{StaticResource PillTextBox}" TextWrapping="Wrap" AcceptsReturn="False"
+                             Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                             IsVisibleChanged="FocusWhenVisible" LostFocus="CommitOnLostFocus" AutomationProperties.Name="항목 내용 고치기">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding CommitEditCommand}"/>
+                            <KeyBinding Key="Escape" Command="{Binding CancelEditCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </Border>
+                <TextBlock Text="{Binding DatesLine}" FontSize="11" Foreground="{StaticResource TextSub}" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <TextBlock Grid.Column="2" Text="{Binding KindText}" FontSize="11" FontWeight="Bold" TextWrapping="NoWrap"
+                       Foreground="{Binding KindBrush}" Margin="8,3,0,0" VerticalAlignment="Top"
+                       Visibility="{Binding HasKind, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Grid.Column="3" Text="나중에" FontSize="11" TextWrapping="NoWrap"
+                       Foreground="{StaticResource TextSub}" Margin="8,3,0,0" VerticalAlignment="Top"
+                       Visibility="{Binding IsLater, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- 메모 아이콘: 메모가 있으면 탭 색으로 진해지고 개수가 붙는다 -->
+            <Button Grid.Column="4" Style="{StaticResource IconButton}" Margin="4,0,-4,0" Padding="4,2" VerticalAlignment="Top"
+                    Command="{Binding ToggleNotesCommand}" ToolTip="메모" AutomationProperties.Name="메모"
+                    Foreground="{Binding NoteBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="M3.5,2.5 h9 a1,1 0 0 1 1,1 v6.5 l-3.5,3.5 h-6.5 a1,1 0 0 1 -1,-1 v-9 a1,1 0 0 1 1,-1 z M13.5,10 h-2.5 a1,1 0 0 0 -1,1 v2.5"
+                          Stroke="{Binding NoteBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
+                    <TextBlock Text="{Binding NoteCountText}" FontSize="11" FontWeight="Bold" Margin="3,0,0,0" VerticalAlignment="Center"
+                               Foreground="{Binding NoteBrush}"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- 메모 칸 -->
+        <Border Background="{StaticResource NoteBg}" CornerRadius="14" Padding="12,8,12,6" Margin="27,6,0,2"
+                Visibility="{Binding NotesOpen, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Notes}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Date}" FontSize="12.5" Foreground="{Binding DateBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12.5" TextWrapping="Wrap"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid Margin="0,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border BorderBrush="#C9B6D6" BorderThickness="0,0,0,1" Height="26">
+                        <TextBox Style="{StaticResource PillTextBox}" FontSize="12.5" Tag="메모나 아이디어 적기"
+                                 Text="{Binding NoteDraft, UpdateSourceTrigger=PropertyChanged}"
+                                 IsVisibleChanged="FocusWhenVisible" AutomationProperties.Name="메모 입력">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding AddNoteCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </Border>
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="남기기" FontWeight="Bold" FontSize="12.5"
+                            Padding="6,0" Foreground="{Binding Tab.InkBrush}" Command="{Binding AddNoteCommand}"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
