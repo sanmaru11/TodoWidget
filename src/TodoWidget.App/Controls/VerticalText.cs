@@ -57,7 +57,17 @@ public class VerticalText : FrameworkElement
             }
             y += step;
         }
-        if (cut)
+        if (cut && y == 0 && limit >= Step)
+        {
+            // "⋮"까지는 못 넣어도 첫 글자는 들어가면 보여 준다(탭이 아주 많을 때 구분 단서)
+            var first = text.FirstOrDefault(c => c != ' ');
+            if (first != default(char))
+            {
+                var ft = Make(first.ToString());
+                dc.DrawText(ft, new Point((ActualWidth - ft.Width) / 2, 0));
+            }
+        }
+        else if (cut)
         {
             var dots = Make("⋮");
             dc.DrawText(dots, new Point((ActualWidth - dots.Width) / 2, y));

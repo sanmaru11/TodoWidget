@@ -91,10 +91,10 @@
                         <Border.Effect>
                             <DropShadowEffect Color="#AA78BE" Opacity="0.2" BlurRadius="8" ShadowDepth="3" Direction="270"/>
                         </Border.Effect>
-                        <Grid Margin="0,12,0,12">
+                        <Grid Margin="0,8,0,8">
                             <ContentPresenter/>
                             <!-- 점은 아래 여백 안에 겹쳐 두어 글자 자리를 빼앗지 않는다 -->
-                            <Ellipse Width="6" Height="6" Fill="#E0481F" VerticalAlignment="Bottom" Margin="0,0,0,-9"
+                            <Ellipse Width="6" Height="6" Fill="#E0481F" VerticalAlignment="Bottom" Margin="0,0,0,-5"
                                      Visibility="{Binding HasOpenRequest, Converter={StaticResource BoolToVis}}"/>
                         </Grid>
                     </Border>
