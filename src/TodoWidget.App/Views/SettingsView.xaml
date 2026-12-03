@@ -1,7 +1,8 @@
 <UserControl x:Class="TodoWidget.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:core="clr-namespace:TodoWidget.Core;assembly=TodoWidget.Core">
+             xmlns:core="clr-namespace:TodoWidget.Core;assembly=TodoWidget.Core"
+             xmlns:views="clr-namespace:TodoWidget.App.Views">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -127,6 +128,42 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
+                <!-- 루틴 관리: 오늘 카드에 없는 루틴도 여기서 고치고 지운다 -->
+                <TextBlock Style="{StaticResource SectionTitle}" Text="루틴 관리"/>
+                <TextBlock Text="아직 루틴 없음" FontSize="12" Foreground="{StaticResource TextSub}" Margin="0,2"
+                           Visibility="{Binding HasNoRoutines, Converter={StaticResource BoolToVis}}"/>
+                <ItemsControl ItemsSource="{Binding RoutineRows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <Grid Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding DaysText}" FontSize="11" Foreground="{StaticResource TextSub}"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="고치기" FontSize="12" Padding="6,2"
+                                            VerticalAlignment="Top" Command="{Binding EditCommand}"/>
+                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="24" Height="26" ToolTip="루틴 삭제" AutomationProperties.Name="루틴 삭제"
+                                            VerticalAlignment="Top" Command="{Binding DeleteCommand}">
+                                        <Path Data="M3,4.5 H13 M6.5,4.5 V3 H9.5 V4.5 M4.5,4.5 L5.2,13 H10.8 L11.5,4.5" Stroke="#B3261E" StrokeThickness="1.6" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                                    </Button>
+                                </Grid>
+                                <views:RoutineForm Margin="0,2,0,6" DataContext="{Binding Form}"
+                                                   Visibility="{Binding DataContext.IsEditing, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource IconButton}" Content="＋ 루틴 추가" FontSize="12.5" HorizontalAlignment="Left" Padding="0,4"
+                        Foreground="{StaticResource TextMain}" Command="{Binding OpenRoutineAddCommand}"/>
+                <views:RoutineForm Margin="0,2,0,6" DataContext="{Binding RoutineAddForm}"
+                                   Visibility="{Binding DataContext.RoutineAddOpen, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BoolToVis}}"/>
+
                 <!-- 데이터 -->
                 <TextBlock Style="{StaticResource SectionTitle}" Text="데이터"/>
                 <Grid Margin="0,3">
@@ -216,5 +253,16 @@
                 </Grid>
             </StackPanel>
         </ScrollViewer>
+
+        <!-- 삭제 되돌리기 토스트(페이지 쪽과 같은 모양) -->
+        <Border Grid.Row="1" VerticalAlignment="Bottom" Background="#3D3550" CornerRadius="17" Padding="14,8" Margin="0,0,0,8"
+                Visibility="{Binding Undo.IsVisible, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="되돌리기" FontWeight="Bold" FontSize="12.5"
+                        Foreground="#FFD6C4" Padding="8,0,0,0" Command="{Binding Undo.UndoCommand}"/>
+                <TextBlock Text="{Binding Undo.Text}" Foreground="White" FontSize="12.5"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
     </Grid>
 </UserControl>

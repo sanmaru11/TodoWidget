@@ -139,7 +139,12 @@ public partial class ItemViewModel : ObservableObject
     private void Delete()
     {
         var deleted = Tab.Owner.Editor.DeleteItem(Tab.Model, Model);
-        Tab.Owner.Undo.Show(deleted);
+        Tab.Owner.Undo.Show(Model.Text, () =>
+        {
+            Tab.Owner.Editor.Restore(deleted);
+            var tab = Tab.Owner.Tabs.FirstOrDefault(t => t.Model == deleted.Tab);
+            if (tab != null) Tab.Owner.Changed(tab);
+        });
         Tab.Owner.Changed(Tab);
     }
 }

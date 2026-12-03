@@ -76,7 +76,24 @@ public partial class RoutineRowViewModel : ObservableObject
     public RoutineEntry Entry { get; }
     readonly RoutineCardViewModel _card;
 
-    public RoutineRowViewModel(RoutineEntry entry, RoutineCardViewModel card) { Entry = entry; _card = card; }
+    public RoutineRowViewModel(RoutineEntry entry, RoutineCardViewModel card, MainViewModel owner)
+    {
+        Entry = entry;
+        _card = card;
+        Form = new RoutineFormViewModel((t, d) => owner.EditRoutine(entry.Routine, t, d), () => IsEditing = false);
+        DeleteCommand = new RelayCommand(() => owner.DeleteRoutine(entry.Routine));
+    }
+
+    public RoutineFormViewModel Form { get; }
+    public IRelayCommand DeleteCommand { get; }
+    [ObservableProperty] private bool isEditing;
+
+    [RelayCommand]
+    private void Edit()
+    {
+        Form.Load(Entry.Routine.Text, Entry.Routine.Days);
+        IsEditing = true;
+    }
 
     public string Text => Entry.Routine.Text;
     public string SubText => Entry.IsLate ? $"{Entry.DaysText} · {Entry.LateText}" : Entry.DaysText;
@@ -97,7 +114,7 @@ public partial class RoutineCardViewModel : ObservableObject
     {
         _owner = owner;
         _day = owner.Clock.Today;
-        AddForm = new RoutineFormViewModel(Add, () => AddOpen = false);
+        AddForm = new RoutineFormViewModel(owner.AddRoutine, () => AddOpen = false);
         Refresh();
     }
 
@@ -127,7 +144,7 @@ public partial class RoutineCardViewModel : ObservableObject
         if (today != _day) { _day = today; IsCollapsed = false; }
         var entries = RoutineRules.Today(_owner.Data, today);
         Rows.Clear();
-        foreach (var e in entries) Rows.Add(new RoutineRowViewModel(e, this));
+        foreach (var e in entries) Rows.Add(new RoutineRowViewModel(e, this, _owner));
         HasRows = Rows.Count > 0;
         HeaderText = RoutineRules.HeaderText(entries);
         StripText = RoutineRules.StripText(entries);
@@ -137,13 +154,6 @@ public partial class RoutineCardViewModel : ObservableObject
     {
         _owner.Editor.ToggleRoutine(e);
         _owner.RoutinesChanged();
-    }
-
-    bool Add(string text, List<DayOfWeek> days)
-    {
-        if (_owner.Editor.AddRoutine(text, days) == null) return false;
-        _owner.RoutinesChanged();
-        return true;
     }
 
     [RelayCommand] private void Collapse() => IsCollapsed = true;

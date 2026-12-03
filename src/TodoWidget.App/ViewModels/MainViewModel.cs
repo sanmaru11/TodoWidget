@@ -33,12 +33,7 @@ public partial class MainViewModel : ObservableObject
         Saver = saver;
         Clock = clock;
         Editor = new BoardEditor(data, clock, () => Guid.NewGuid().ToString("N"));
-        Undo = new UndoToast(d =>
-        {
-            Editor.Restore(d);
-            var tab = Tabs.FirstOrDefault(t => t.Model == d.Tab);
-            if (tab != null) Changed(tab);
-        });
+        Undo = new UndoToast();
         topmost = settings.Topmost;
         opacityPercent = settings.OpacityPercent;
         foreach (var tab in data.Tabs) Tabs.Add(new TabViewModel(tab, this));
@@ -132,11 +127,34 @@ public partial class MainViewModel : ObservableObject
         Routines.Refresh();
     }
 
+    public bool EditRoutine(Routine r, string text, List<DayOfWeek> days)
+    {
+        if (!Editor.EditRoutine(r, text, days)) return false;
+        RoutinesChanged();
+        return true;
+    }
+
+    public bool AddRoutine(string text, List<DayOfWeek> days)
+    {
+        if (Editor.AddRoutine(text, days) == null) return false;
+        RoutinesChanged();
+        return true;
+    }
+
+    /// <summary>확인 없이 지우고 5초 동안 되돌리기를 띄운다.</summary>
+    public void DeleteRoutine(Routine r)
+    {
+        var deleted = Editor.DeleteRoutine(r);
+        Undo.Show(r.Text, () => { Editor.Restore(deleted); RoutinesChanged(); });
+        RoutinesChanged();
+    }
+
     /// <summary>루틴을 바꾼 뒤 호출: 저장을 예약하고 카드를 다시 그린다.</summary>
     public void RoutinesChanged()
     {
         Saver.Request();
         Routines.Refresh();
+        SettingsPanel.RefreshRoutines();
     }
 
     /// <summary>편집 뒤 호출: 저장을 예약하고 그 탭을 다시 그린다.</summary>
