@@ -95,7 +95,6 @@ public partial class SettingsViewModel : ObservableObject
     {
         _main = main;
         RefreshRows();
-        RefreshRoutines();
     }
 
     // ---- 창 ----
@@ -154,28 +153,6 @@ public partial class SettingsViewModel : ObservableObject
             desired.Add(row);
         }
         CollectionSync.Apply(TabRows, desired);
-    }
-
-    // ---- 루틴 관리 ----
-    public ObservableCollection<RoutineSettingRowViewModel> RoutineRows { get; } = new();
-    public bool HasNoRoutines => RoutineRows.Count == 0;
-    RoutineFormViewModel? _routineAddForm;
-    public RoutineFormViewModel RoutineAddForm => _routineAddForm ??= new RoutineFormViewModel(_main.AddRoutine, () => RoutineAddOpen = false);
-    [ObservableProperty] private bool routineAddOpen;
-    public UndoToast Undo => _main.Undo;
-
-    public void RefreshRoutines()
-    {
-        RoutineRows.Clear();
-        foreach (var r in _main.Data.Routines) RoutineRows.Add(new RoutineSettingRowViewModel(r, _main));
-        OnPropertyChanged(nameof(HasNoRoutines));
-    }
-
-    [RelayCommand]
-    private void OpenRoutineAdd()
-    {
-        RoutineAddForm.Load("", Array.Empty<DayOfWeek>());
-        RoutineAddOpen = true;
     }
 
     // ---- 데이터 ----
@@ -258,32 +235,4 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand] private void DismissExport() => ExportMessage = "";
-}
-
-/// <summary>설정의 루틴 관리 한 줄. 오늘 해당하지 않는 루틴도 여기서 고치고 지운다.</summary>
-public partial class RoutineSettingRowViewModel : ObservableObject
-{
-    readonly Routine _routine;
-    readonly MainViewModel _main;
-
-    public RoutineSettingRowViewModel(Routine routine, MainViewModel main)
-    {
-        _routine = routine;
-        _main = main;
-        Form = new RoutineFormViewModel((t, d) => main.EditRoutine(routine, t, d), () => IsEditing = false);
-    }
-
-    public string Text => _routine.Text;
-    public string DaysText => RoutineRules.DaysText(_routine.Days);
-    public RoutineFormViewModel Form { get; }
-    [ObservableProperty] private bool isEditing;
-
-    [RelayCommand]
-    private void Edit()
-    {
-        Form.Load(_routine.Text, _routine.Days);
-        IsEditing = true;
-    }
-
-    [RelayCommand] private void Delete() => _main.DeleteRoutine(_routine);
 }

@@ -468,20 +468,20 @@ static readonly DateOnly Today = new DateOnly(2026,12,2);
 
 ---
 
-### Task 13: 루틴 고치기·삭제, 설정의 루틴 관리
+### Task 13: 루틴 고치기·삭제와 목록
 
 **Files:**
-- Modify: `Views/RoutineCard.xaml`, `ViewModels/SettingsViewModel.cs`, `Views/SettingsView.xaml`, `ViewModels/MainViewModel.cs`
+- Modify: `Views/RoutineCard.xaml`, `ViewModels/RoutineCardViewModel.cs`, `ViewModels/MainViewModel.cs`; Create: `Views/RoutineForm.xaml`(추가·고치기 공용 입력 칸)
 
 **Interfaces:**
 - Consumes: Task 11 `EditRoutine`, `DeleteRoutine`, `Restore`; Task 8 `UndoToast`
-- Produces: `SettingsViewModel.RoutineRows: ObservableCollection<RoutineSettingRowViewModel>` (`Text`, `DaysText`, `Edit`, `Delete`), `AddRoutine` 명령.
+- Produces: `RoutineCardViewModel.ListRows: ObservableCollection<RoutineListRowViewModel>` (`Text`, `DaysText`, `Edit`, `Delete`), `ListOpen`, `ShowEmpty`, `ToggleList` 명령.
 
 - [ ] **Step 1: 카드 줄 ContextMenu** — 고치기 / 구분선 / 삭제(빨간 글씨). 고치기는 추가 칸과 같은 입력 칸을 그 줄 자리에 펼친다(내용·요일 채워진 상태).
 - [ ] **Step 2: 삭제 되돌리기** — 확인창 없이 지우고 `UndoToast`로 5초 "\"{내용}\" 지웠어요 · 되돌리기".
-- [ ] **Step 3: 설정 "루틴 관리"** — "탭 관리" 아래. 모든 루틴 목록(내용, `DaysText`), 줄마다 고치기·휴지통, 맨 아래 "＋ 루틴 추가"(같은 입력 칸). 루틴이 없으면 "아직 루틴 없음".
-- [ ] **Step 4: Windows에서 수동 확인** — 오늘 해당하지 않는 루틴을 설정에서 고치고 지우기, 다시 켜도 유지.
-- [ ] **Step 5: 커밋** — `feat(app): 루틴 고치기·삭제와 설정의 루틴 관리`
+- [ ] **Step 3: 카드의 "목록"** — 제목 줄 "＋ 추가" 왼쪽. 누르면 모든 루틴 목록(내용, `DaysText`), 줄마다 고치기·휴지통. 루틴이 없으면 "아직 루틴 없음". 오늘 루틴이 없는 날은 얇은 줄 "루틴 · 오늘은 없어요   목록  ＋ 추가"로 남는다(설정에는 루틴 관리 없음, 2026-12-03 변경).
+- [ ] **Step 4: Windows에서 수동 확인** — 오늘 해당하지 않는 루틴을 카드의 목록에서 고치고 지우기, 다시 켜도 유지. 루틴이 없는 날 얇은 줄에서 추가·목록이 열리고 닫히는지.
+- [ ] **Step 5: 커밋** — `feat(app): 루틴 고치기·삭제와 설정의 루틴 관리`, `feat(app): 루틴 목록을 카드로 옮김`
 
 ---
 

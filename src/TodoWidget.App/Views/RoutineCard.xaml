@@ -20,6 +20,10 @@
                             Command="{Binding OpenAddCommand}" AutomationProperties.Name="루틴 추가">
                         <TextBlock Text="＋ 추가" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource RoutineInk}"/>
                     </Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Padding="8,1" Margin="0,0,4,0"
+                            Command="{Binding ToggleListCommand}" AutomationProperties.Name="루틴 목록">
+                        <TextBlock Text="{Binding ListButtonText}" FontSize="11.5" Foreground="{StaticResource RoutineInk}"/>
+                    </Button>
                     <TextBlock Text="{Binding HeaderText}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource RoutineInk}"
                                VerticalAlignment="Center"/>
                 </DockPanel>
@@ -27,6 +31,42 @@
                 <!-- 추가 칸 -->
                 <views:RoutineForm Margin="0,6,0,4" DataContext="{Binding AddForm}"
                                    Visibility="{Binding DataContext.AddOpen, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- 목록: 모든 루틴. 오늘 해당하지 않는 것도 여기서 고치고 지운다 -->
+                <Border Background="{StaticResource NoteBg}" CornerRadius="16" Padding="12,8" Margin="0,6,0,4"
+                        Visibility="{Binding ListOpen, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="아직 루틴 없음" FontSize="12" Foreground="{StaticResource TextSub}"
+                                   Visibility="{Binding HasNoRoutines, Converter={StaticResource BoolToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding ListRows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding DaysText}" FontSize="11" Foreground="{StaticResource TextSub}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="고치기" FontSize="12" Padding="6,2"
+                                                    VerticalAlignment="Top" Command="{Binding EditCommand}"/>
+                                            <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="24" Height="26" ToolTip="루틴 삭제"
+                                                    AutomationProperties.Name="루틴 삭제" VerticalAlignment="Top" Command="{Binding DeleteCommand}">
+                                                <Path Data="M3,4.5 H13 M6.5,4.5 V3 H9.5 V4.5 M4.5,4.5 L5.2,13 H10.8 L11.5,4.5" Stroke="#B3261E" StrokeThickness="1.6" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                                            </Button>
+                                        </Grid>
+                                        <views:RoutineForm Margin="0,2,0,6" DataContext="{Binding Form}"
+                                                           Visibility="{Binding DataContext.IsEditing, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
 
                 <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
                     <ItemsControl.ItemTemplate>
@@ -73,6 +113,23 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+        </Border>
+
+        <!-- 오늘 할 루틴이 없는 날: 얇은 줄에 목록·추가만 -->
+        <Border Background="White" CornerRadius="16" Padding="18,5,10,5" Effect="{StaticResource CardShadow}"
+                Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Background="#ECE6F0" Padding="10,1"
+                            Command="{Binding OpenAddCommand}" AutomationProperties.Name="루틴 추가">
+                        <TextBlock Text="＋ 추가" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource RoutineInk}"/>
+                    </Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Padding="8,1" Margin="0,0,4,0"
+                            Command="{Binding ToggleListCommand}" AutomationProperties.Name="루틴 목록">
+                        <TextBlock Text="{Binding ListButtonText}" FontSize="11.5" Foreground="{StaticResource RoutineInk}"/>
+                    </Button>
+                <TextBlock Text="{Binding HeaderText}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource RoutineInk}"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
         </Border>
 
         <!-- 접힌 줄: 누르면 다시 펼친다 -->

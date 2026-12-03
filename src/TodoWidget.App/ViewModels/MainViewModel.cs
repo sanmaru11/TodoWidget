@@ -154,7 +154,6 @@ public partial class MainViewModel : ObservableObject
     {
         Saver.Request();
         Routines.Refresh();
-        SettingsPanel.RefreshRoutines();
     }
 
     /// <summary>편집 뒤 호출: 저장을 예약하고 그 탭을 다시 그린다.</summary>

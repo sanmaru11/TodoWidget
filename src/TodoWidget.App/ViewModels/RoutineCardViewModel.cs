@@ -119,23 +119,40 @@ public partial class RoutineCardViewModel : ObservableObject
     }
 
     public ObservableCollection<RoutineRowViewModel> Rows { get; } = new();
+    /// <summary>"목록"을 눌렀을 때 보이는 모든 루틴(오늘 해당하지 않는 것 포함).</summary>
+    public ObservableCollection<RoutineListRowViewModel> ListRows { get; } = new();
     public RoutineFormViewModel AddForm { get; }
+
+    public const string EmptyText = "루틴 · 오늘은 없어요";
 
     [ObservableProperty] private string headerText = "";
     [ObservableProperty] private string stripText = "";
+    [ObservableProperty] private bool hasNoRoutines;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip))]
+    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip), nameof(ShowEmpty), nameof(ShowCollapseTab))]
     private bool hasRows;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip))]
+    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip), nameof(ShowEmpty), nameof(ShowCollapseTab))]
     private bool isCollapsed;
 
-    [ObservableProperty] private bool addOpen;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip), nameof(ShowEmpty), nameof(ShowCollapseTab))]
+    private bool addOpen;
 
-    public bool ShowCard => HasRows && !IsCollapsed;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCard), nameof(ShowStrip), nameof(ShowEmpty), nameof(ShowCollapseTab), nameof(ListButtonText))]
+    private bool listOpen;
+
+    /// <summary>오늘 루틴이 있는데 접었을 때의 얇은 줄</summary>
     public bool ShowStrip => HasRows && IsCollapsed;
+    /// <summary>오늘 루틴이 있거나, 빈 날이라도 추가·목록을 열었을 때</summary>
+    public bool ShowCard => !ShowStrip && (HasRows || AddOpen || ListOpen);
+    /// <summary>오늘 할 루틴이 없는 날의 얇은 줄(목록·추가 버튼만)</summary>
+    public bool ShowEmpty => !ShowStrip && !ShowCard;
+    public bool ShowCollapseTab => ShowCard && HasRows;
+    public string ListButtonText => ListOpen ? "목록 닫기" : "목록";
 
     /// <summary>오늘 기준으로 줄을 다시 만든다. 날짜가 바뀌면 다시 펼친다.</summary>
     public void Refresh()
@@ -146,7 +163,10 @@ public partial class RoutineCardViewModel : ObservableObject
         Rows.Clear();
         foreach (var e in entries) Rows.Add(new RoutineRowViewModel(e, this, _owner));
         HasRows = Rows.Count > 0;
-        HeaderText = RoutineRules.HeaderText(entries);
+        HeaderText = HasRows ? RoutineRules.HeaderText(entries) : EmptyText;
+        ListRows.Clear();
+        foreach (var r in _owner.Data.Routines) ListRows.Add(new RoutineListRowViewModel(r, _owner));
+        HasNoRoutines = ListRows.Count == 0;
         StripText = RoutineRules.StripText(entries);
     }
 
@@ -159,10 +179,40 @@ public partial class RoutineCardViewModel : ObservableObject
     [RelayCommand] private void Collapse() => IsCollapsed = true;
     [RelayCommand] private void Expand() => IsCollapsed = false;
 
+    [RelayCommand] private void ToggleList() => ListOpen = !ListOpen;
+
     [RelayCommand]
     private void OpenAdd()
     {
         AddForm.Load("", Array.Empty<DayOfWeek>());
         AddOpen = true;
     }
+}
+
+/// <summary>"목록"의 한 줄. 오늘 해당하지 않는 루틴도 여기서 고치고 지운다.</summary>
+public partial class RoutineListRowViewModel : ObservableObject
+{
+    readonly Routine _routine;
+    readonly MainViewModel _main;
+
+    public RoutineListRowViewModel(Routine routine, MainViewModel main)
+    {
+        _routine = routine;
+        _main = main;
+        Form = new RoutineFormViewModel((t, d) => main.EditRoutine(routine, t, d), () => IsEditing = false);
+    }
+
+    public string Text => _routine.Text;
+    public string DaysText => RoutineRules.DaysText(_routine.Days);
+    public RoutineFormViewModel Form { get; }
+    [ObservableProperty] private bool isEditing;
+
+    [RelayCommand]
+    private void Edit()
+    {
+        Form.Load(_routine.Text, _routine.Days);
+        IsEditing = true;
+    }
+
+    [RelayCommand] private void Delete() => _main.DeleteRoutine(_routine);
 }

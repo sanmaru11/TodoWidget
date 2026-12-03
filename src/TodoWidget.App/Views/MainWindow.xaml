@@ -25,13 +25,12 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 오늘 루틴 카드(스펙 5.9). 없으면 이 줄은 높이 0, 있으면 그만큼 페이지가 줄어든다 -->
-        <views:RoutineCard Grid.Row="0" Margin="0,0,0,10" DataContext="{Binding Routines}"
-                           Visibility="{Binding Routines.HasRows, Converter={StaticResource BoolToVis}}"/>
+        <!-- 루틴 카드(스펙 5.9). 오늘 루틴이 없으면 얇은 줄, 있으면 카드만큼 페이지가 줄어든다 -->
+        <views:RoutineCard Grid.Row="0" Margin="0,0,0,10" DataContext="{Binding Routines}"/>
         <Button Grid.Row="0" Grid.Column="1" Margin="10,0,0,10" VerticalAlignment="Top" HorizontalAlignment="Center"
                 Cursor="Hand" Focusable="False" ToolTip="루틴 접기" AutomationProperties.Name="루틴 접기"
                 Command="{Binding Routines.CollapseCommand}"
-                Visibility="{Binding Routines.ShowCard, Converter={StaticResource BoolToVis}}">
+                Visibility="{Binding Routines.ShowCollapseTab, Converter={StaticResource BoolToVis}}">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Border Width="34" CornerRadius="17" Background="White" Padding="0,12">
