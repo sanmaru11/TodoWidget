@@ -19,6 +19,7 @@ public partial class MainViewModel : ObservableObject
     public UndoToast Undo { get; }
     public SettingsViewModel SettingsPanel { get; }
     public NewTabViewModel NewTabPanel { get; }
+    public RoutineCardViewModel Routines { get; }
 
     /// <summary>todo.json의 전체 경로(설정 화면에 보여준다). App이 채운다.</summary>
     public string DataPath { get; set; } = "";
@@ -44,6 +45,7 @@ public partial class MainViewModel : ObservableObject
         CurrentTab = Tabs[0];
         SettingsPanel = new SettingsViewModel(this);
         NewTabPanel = new NewTabViewModel(this);
+        Routines = new RoutineCardViewModel(this);
     }
 
     [ObservableProperty] private bool topmost;
@@ -127,6 +129,14 @@ public partial class MainViewModel : ObservableObject
     public void Refresh()
     {
         foreach (var t in Tabs) t.Refresh();
+        Routines.Refresh();
+    }
+
+    /// <summary>루틴을 바꾼 뒤 호출: 저장을 예약하고 카드를 다시 그린다.</summary>
+    public void RoutinesChanged()
+    {
+        Saver.Request();
+        Routines.Refresh();
     }
 
     /// <summary>편집 뒤 호출: 저장을 예약하고 그 탭을 다시 그린다.</summary>

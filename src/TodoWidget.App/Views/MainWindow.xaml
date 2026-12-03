@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:TodoWidget.App.Views"
+        xmlns:ctl="clr-namespace:TodoWidget.App.Controls"
         Title="할 일 위젯" Width="458" Height="588" MinHeight="408" MaxHeight="788"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
@@ -19,8 +20,31 @@
             <ColumnDefinition Width="364"/>
             <ColumnDefinition Width="46"/>
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <Border Background="White" CornerRadius="{StaticResource PageRadius}" Padding="20,20,20,18">
+        <!-- 오늘 루틴 카드(스펙 5.9). 없으면 이 줄은 높이 0, 있으면 그만큼 페이지가 줄어든다 -->
+        <views:RoutineCard Grid.Row="0" Margin="0,0,0,10" DataContext="{Binding Routines}"
+                           Visibility="{Binding Routines.HasRows, Converter={StaticResource BoolToVis}}"/>
+        <Button Grid.Row="0" Grid.Column="1" Margin="10,0,0,10" VerticalAlignment="Top" HorizontalAlignment="Center"
+                Cursor="Hand" Focusable="False" ToolTip="루틴 접기" AutomationProperties.Name="루틴 접기"
+                Command="{Binding Routines.CollapseCommand}"
+                Visibility="{Binding Routines.ShowCard, Converter={StaticResource BoolToVis}}">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Width="34" CornerRadius="17" Background="White" Padding="0,12">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#AA78BE" Opacity="0.2" BlurRadius="8" ShadowDepth="3" Direction="270"/>
+                        </Border.Effect>
+                        <ctl:VerticalText Text="루틴" Foreground="#5E5070" HorizontalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+
+        <Border Grid.Row="1" Background="White" CornerRadius="{StaticResource PageRadius}" Padding="20,20,20,18">
             <Border.Effect>
                 <DropShadowEffect Color="#AA78BE" Opacity="0.22" BlurRadius="28" ShadowDepth="8" Direction="270"/>
             </Border.Effect>
@@ -53,10 +77,10 @@
             </Grid>
         </Border>
 
-        <views:TabStrip Grid.Column="1" Margin="10,0,0,0"/>
+        <views:TabStrip Grid.Row="1" Grid.Column="1" Margin="10,0,0,0"/>
 
         <!-- 카드 아래 가장자리를 끌어 높이만 조절 -->
-        <Thumb Grid.Column="0" VerticalAlignment="Bottom" Height="8" Margin="28,0,28,0" Cursor="SizeNS"
+        <Thumb Grid.Row="1" Grid.Column="0" VerticalAlignment="Bottom" Height="8" Margin="28,0,28,0" Cursor="SizeNS"
                Background="Transparent" DragDelta="Grip_DragDelta">
             <Thumb.Template>
                 <ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate>
