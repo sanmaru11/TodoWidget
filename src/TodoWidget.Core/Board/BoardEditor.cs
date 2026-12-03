@@ -7,6 +7,12 @@ public class DeletedItem
     public int Index { get; set; }
 }
 
+public class DeletedRoutine
+{
+    public Routine Routine { get; set; } = null!;
+    public int Index { get; set; }
+}
+
 public class BoardEditor
 {
     readonly TodoData _data;
@@ -140,4 +146,42 @@ public class BoardEditor
         if (_data.Tabs.Count <= 1) return false;
         return _data.Tabs.Remove(tab);
     }
+
+    // ---- 루틴 ----
+    public Routine? AddRoutine(string text, IEnumerable<DayOfWeek> days)
+    {
+        text = (text ?? "").Trim();
+        var list = days.Distinct().ToList();
+        if (text.Length == 0 || list.Count == 0) return null;
+        var r = new Routine { Id = _newId(), Text = text, Days = list, AddedDate = _clock.Today };
+        _data.Routines.Add(r);
+        return r;
+    }
+
+    public bool EditRoutine(Routine r, string text, IEnumerable<DayOfWeek> days)
+    {
+        text = (text ?? "").Trim();
+        var list = days.Distinct().ToList();
+        if (text.Length == 0 || list.Count == 0) return false;
+        r.Text = text;
+        r.Days = list;
+        return true;
+    }
+
+    /// <summary>그 회차(DueDate) 체크를 켜고 끈다. 지연 줄도 같은 방식.</summary>
+    public void ToggleRoutine(RoutineEntry e)
+    {
+        if (e.Routine.Checks.RemoveAll(c => c.DueDate == e.DueDate) > 0) return;
+        e.Routine.Checks.Add(new RoutineCheck { DueDate = e.DueDate, DoneDate = _clock.Today });
+    }
+
+    public DeletedRoutine DeleteRoutine(Routine r)
+    {
+        var d = new DeletedRoutine { Routine = r, Index = _data.Routines.IndexOf(r) };
+        _data.Routines.Remove(r);
+        return d;
+    }
+
+    public void Restore(DeletedRoutine d) =>
+        _data.Routines.Insert(Math.Clamp(d.Index, 0, _data.Routines.Count), d.Routine);
 }

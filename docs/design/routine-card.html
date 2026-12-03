@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1a1a1a;font-family:'Gowun Batang',serif;color:#3D3550;padding:28px}
+h1{font-size:20px;margin:0 0 4px;color:#fff}
+.sub{color:#bbb;font-size:13px;margin:0 0 22px;max-width:860px;line-height:1.6}
+.row{display:flex;gap:56px;flex-wrap:wrap;align-items:flex-start}
+.opt h2{font-size:15px;margin:0 0 10px;color:#fff}
+.grid{display:grid;grid-template-columns:364px 46px;column-gap:8px;row-gap:10px}
+.card{background:#fff;border-radius:22px;padding:12px 18px 10px;font-size:13.5px;line-height:1.6;align-self:start}
+.card .lbl{font-size:12px;font-weight:700;color:#5E5070;padding-bottom:2px}
+.card .lbl span{font-weight:400;color:#6E747D}
+.page{height:430px;background:#F2F2F2;border-radius:28px;padding:20px 20px 18px;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column}
+.head{display:flex;gap:8px;padding-bottom:10px}
+.title{flex:1;font-weight:700;font-size:21px;line-height:1.3}
+.nav{color:#6A707A;letter-spacing:8px}
+.list{flex:1;color:#6E747D;font-size:12.5px}
+.add{background:#EAE6EC;border-radius:16px;padding:8px 14px;color:#9298A0;font-size:13px;display:flex}
+.add b{margin-left:auto;color:#3D3550}
+.it{display:flex;gap:9px;padding:3px 0;align-items:flex-start}
+.box{flex:none;width:12px;height:12px;border:1.5px solid var(--mid);border-radius:3px;margin-top:5px}
+.box.on{background:var(--mid)}
+.txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.rep{font-size:11px;color:#6E747D}
+.chip{font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;white-space:nowrap;margin-top:3px}
+.done .t{text-decoration:line-through;color:#9298A0}
+.tabs{display:flex;flex-direction:column;gap:8px;align-items:center;padding-top:4px}
+.tab{writing-mode:vertical-rl;text-orientation:upright;border-radius:999px;width:38px;padding:14px 0;display:flex;align-items:center;font-size:12px;line-height:1;letter-spacing:2px;color:#3D3550}
+.tab.sel{width:42px;border:2px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.today{align-self:start;justify-self:center;background:#fff;color:#5E5070;font-weight:700}
+.strip{padding:7px 18px;font-size:12.5px;font-weight:700;color:#5E5070;display:flex;gap:4px;align-items:center}.strip span{font-weight:400;color:#6E747D}.strip .open{margin-left:auto}
+.note{font-size:12px;color:#bbb;max-width:410px;line-height:1.55;margin-top:10px}
+.card .lbl{display:flex;align-items:center}
+.plus{margin-left:auto;font-weight:700;color:#5E5070;background:#ECE6F0;border-radius:999px;padding:0 10px;font-size:11.5px}
+.late{background:#FFD6C4;color:#9A4A26}
+.form{background:#F8F4FA;border-radius:16px;padding:10px 12px;margin:6px 0 4px;font-size:12.5px}
+.in{background:#fff;border-radius:12px;padding:6px 10px;color:#9298A0;margin-bottom:8px}
+.days{display:flex;gap:5px;margin-bottom:6px}
+.d{width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;color:#6E747D;font-size:12px}
+.d.on{background:#9A8AAE;color:#fff;font-weight:700}
+.hint{font-size:11px;color:#6E747D;margin-bottom:8px}
+.btns{display:flex;gap:12px;justify-content:flex-end;font-weight:700}
+.btns span:first-child{color:#6E747D;font-weight:400}
+</style></head><body>
+<h1>루틴 — 추가 버튼 + 지연 (v7)</h1>
+<p class="sub">제목 줄 오른쪽 "＋ 추가"로 루틴을 만들어요. 내용을 쓰고 요일을 골라요. 일곱 요일을 다 고르면 "매일"이에요. 탭 표시는 뺐어요. 해야 하는 날 못 한 루틴은 맨 위에 "지연"으로 남고, 다음에 그 루틴을 해야 하는 날까지 떠 있어요.</p>
+<div class="row">
+
+<div class="opt"><h2>화요일(12/08) 아침 — 월요일 일을 못 했을 때</h2>
+<div class="grid" style="--mid:#9A8AAE">
+ <div class="card"><div class="lbl">오늘 루틴&nbsp;<span>· 2개 남음</span><span class="plus">＋ 추가</span></div>
+  <div class="it "><span class="box"></span><span class="txt"><span class="t">SW 사용현황 메일 보고</span><span class="rep">매주 월 · 12/07 못 함</span></span><span class="chip late">지연</span></div>
+  <div class="it "><span class="box"></span><span class="txt"><span class="t">출근 후 서버 상태 확인</span><span class="rep">매일</span></span></div>
+ </div>
+ <span class="tab today">루틴</span>
+ <div class="page"><div class="head"><span class="title">할 일</span><span class="nav">‹ ›</span></div><div class="list">+ 분류 추가</div><div class="add">+ 새 항목 쓰고 Enter <b>추가</b></div></div>
+<div class="tabs"><span class="tab sel" style="background:#E2DCE8">할일</span><span class="tab" style="background:#B9DFE8">CIM</span><span class="tab" style="background:#F2C9B5">T24</span><span class="tab" style="background:#D6CBF2">기타</span></div>
+</div>
+<p class="note">월요일 일은 다음 월요일(12/14) 전날까지 "지연"으로 맨 위에 떠 있어요. 지연된 줄도 체크하면 그날은 줄이 그어진 채 남고 다음 날 사라져요. 못 한 채로 다음 월요일이 되면 지연 표시 없이 그날 할 일로 다시 떠요.</p>
+</div>
+
+<div class="opt"><h2>"＋ 추가"를 눌렀을 때</h2>
+<div class="grid" style="--mid:#9A8AAE">
+ <div class="card"><div class="lbl">오늘 루틴&nbsp;<span>· 2개 남음</span><span class="plus">＋ 추가</span></div>
+  <div class="form">
+   <div class="in">루틴 내용 적기</div>
+   <div class="days"><span class="d on">월</span><span class="d">화</span><span class="d on">수</span><span class="d">목</span><span class="d on">금</span><span class="d">토</span><span class="d">일</span></div>
+   <div class="hint">매주 월 수 금 · 다 고르면 매일</div>
+   <div class="btns"><span>취소</span><span>저장</span></div>
+  </div>
+  <div class="it "><span class="box"></span><span class="txt"><span class="t">SW 사용현황 메일 보고</span><span class="rep">매주 월 · 12/07 못 함</span></span><span class="chip late">지연</span></div>
+  <div class="it "><span class="box"></span><span class="txt"><span class="t">출근 후 서버 상태 확인</span><span class="rep">매일</span></span></div>
+ </div>
+ <span class="tab today">루틴</span>
+ <div class="page"><div class="head"><span class="title">할 일</span><span class="nav">‹ ›</span></div><div class="list">+ 분류 추가</div><div class="add">+ 새 항목 쓰고 Enter <b>추가</b></div></div>
+<div class="tabs"><span class="tab sel" style="background:#E2DCE8">할일</span><span class="tab" style="background:#B9DFE8">CIM</span><span class="tab" style="background:#F2C9B5">T24</span><span class="tab" style="background:#D6CBF2">기타</span></div>
+</div>
+<p class="note">카드 안에서 바로 입력 칸이 펼쳐져요. 저장하면 오늘이 고른 요일이면 바로 목록에 들어가요. 고치기·삭제는 줄을 오른쪽 클릭하거나, 설정의 "루틴 관리"에서 모든 루틴을 언제든 할 수 있어요.</p>
+</div>
+
+<div class="opt"><h2>화요일 저녁 — 전부 체크했을 때</h2>
+<div class="grid" style="--mid:#9A8AAE">
+ <div class="card"><div class="lbl">오늘 루틴&nbsp;<span>· 다 했어요</span><span class="plus">＋ 추가</span></div>
+  <div class="it done"><span class="box on"></span><span class="txt"><span class="t">SW 사용현황 메일 보고</span><span class="rep">매주 월 · 12/07 못 함</span></span><span class="chip late">지연</span></div>
+  <div class="it done"><span class="box on"></span><span class="txt"><span class="t">출근 후 서버 상태 확인</span><span class="rep">매일</span></span></div>
+ </div>
+ <span class="tab today">루틴</span>
+ <div class="page"><div class="head"><span class="title">할 일</span><span class="nav">‹ ›</span></div><div class="list">+ 분류 추가</div><div class="add">+ 새 항목 쓰고 Enter <b>추가</b></div></div>
+<div class="tabs"><span class="tab sel" style="background:#E2DCE8">할일</span><span class="tab" style="background:#B9DFE8">CIM</span><span class="tab" style="background:#F2C9B5">T24</span><span class="tab" style="background:#D6CBF2">기타</span></div>
+</div>
+<p class="note">전부 체크해도 카드는 그날 줄이 그어진 채 남고, 다음 날 사라져요. 그날 할 루틴도 지연도 없으면 카드는 처음부터 없어요. 추가는 설정의 "루틴 관리"에서 해요.</p>
+</div>
+</div></body></html>

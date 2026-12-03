@@ -40,4 +40,18 @@ public class ModelJsonTests
         Assert.Equal("#3AAFD6", c.Mid);
         Assert.Equal("#1A6F8C", c.Ink);
     }
+
+    [Fact]
+    public void RoundTrip_PreservesRoutines()
+    {
+        var d = TodoData.CreateDefault();
+        d.Routines.Add(new Routine { Id = "r", Text = "메일 보고", Days = { DayOfWeek.Monday },
+            AddedDate = new DateOnly(2026, 12, 1),
+            Checks = { new RoutineCheck { DueDate = new DateOnly(2026, 12, 7), DoneDate = new DateOnly(2026, 12, 8) } } });
+        var json = TodoJson.Serialize(d);
+        Assert.Contains("\"Monday\"", json);
+        var r = Assert.Single(TodoJson.Deserialize(json).Routines);
+        Assert.Equal(DayOfWeek.Monday, Assert.Single(r.Days));
+        Assert.Equal(new DateOnly(2026, 12, 8), Assert.Single(r.Checks).DoneDate);
+    }
 }

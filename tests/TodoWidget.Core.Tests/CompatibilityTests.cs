@@ -27,6 +27,7 @@ public class CompatibilityTests : IDisposable
         Assert.Equal("옛 항목", item.Text);
         Assert.Equal(ItemKind.Request, item.Kind);
         Assert.Equal("메모", item.Notes[0].Text);
+        Assert.Empty(r.Data.Routines); // 루틴이 생기기 전 파일
     }
 
     [Fact] public void MissingOptionalFields_UseDefaults()

@@ -17,7 +17,7 @@
 - 날짜는 `DateOnly`. 배포는 `dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`.
 - 데이터 경로 `%USERPROFILE%\Documents\TodoWidget\todo.json`, 설정 `settings.json`, 백업 `backup\todo-yyyyMMdd.json` 최근 30개.
 - 저장 날짜 형식 `yyyy-MM-dd`. 화면 표시는 M/D, 올해가 아니면 YY/M/D.
-- 상태는 완료 / 진행 중 / 보류(=나중에) 세 가지. 지연·목표일 없음.
+- 상태는 완료 / 진행 중 / 보류(=나중에) 세 가지. 항목에는 지연·목표일 없음(루틴만 "지연", 스펙 5.9).
 - 탭에 숫자 표시 없음. 모든 탭은 같은 종류.
 - 페이지 폭 364px 고정, 높이 360~740px 조절. 글꼴 고운바탕만 사용. 색은 스펙 7장 표 그대로.
 - 화면 문구는 스펙에 적힌 그대로 쓴다("지난 완료 n개 보기", "아직 항목 없음", "…지웠어요 · 되돌리기", "메모나 아이디어 적기", "＋ 새 분류", "＋ 분류 추가" 등).
@@ -44,12 +44,13 @@ src/TodoWidget.Core/
   Time/IClock.cs            IClock, SystemClock, FixedClock(테스트용)
   Time/DateText.cs          날짜 표시, ISO 주차
   Board/BoardRules.cs       보이는 항목, 지난 완료 묶기, 진행 문구, 요청 점
-  Board/BoardEditor.cs      항목·분류·탭·메모 조작
+  Board/BoardEditor.cs      항목·분류·탭·메모·루틴 조작
+  Board/RoutineRules.cs     오늘 루틴, 지연, 요일 문구 (Task 11)
   Storage/TodoStore.cs      JSON 읽기/쓰기, 원자적 저장, 백업, 복구
   Export/ExcelExporter.cs   5개 시트 엑셀
 tests/TodoWidget.Core.Tests/
   TodoWidget.Core.Tests.csproj
-  DateTextTests.cs  BoardRulesTests.cs  BoardEditorTests.cs  TodoStoreTests.cs  ExcelExporterTests.cs
+  DateTextTests.cs  BoardRulesTests.cs  BoardEditorTests.cs  TodoStoreTests.cs  ExcelExporterTests.cs  RoutineTests.cs
 src/TodoWidget.App/
   TodoWidget.App.csproj  app.manifest(PerMonitorV2)
   App.xaml(.cs)  Theme.xaml  Fonts/GowunBatang-Regular.ttf, GowunBatang-Bold.ttf
@@ -389,6 +390,98 @@ static readonly DateOnly Today = new DateOnly(2026,12,2);
 - [ ] **Step 3: 첫 실행 안내** — 데이터에 항목이 하나도 없으면 목록 자리에 "아래 칸에 첫 할 일을 적어 보세요".
 - [ ] **Step 4: Windows에서 수동 확인** — 다른 창 사용 중 Ctrl+Alt+A 토글, 23:59에 켜 두고 자정 넘긴 뒤 어제 완료 항목이 지난 완료로 이동, 데이터 폴더 지우고 실행 시 안내 문구.
 - [ ] **Step 5: 커밋** — `feat(app): 전역 단축키, 자정 갱신, 첫 실행 안내`
+
+---
+
+### Task 11: 루틴 규칙 (Core)
+
+스펙 5.9. 루틴은 탭과 따로 있다. `Routines` 필드 추가는 기본값(빈 목록)으로 충분하므로 `TodoMigrations` 단계는 추가하지 않는다.
+
+**Files:**
+- Modify: `src/TodoWidget.Core/Models/TodoData.cs`, `Board/BoardEditor.cs`, `tests/.../CompatibilityTests.cs`
+- Create: `src/TodoWidget.Core/Board/RoutineRules.cs`, `tests/.../RoutineTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `class RoutineCheck { DateOnly DueDate /* 해야 했던 날 */; DateOnly DoneDate /* 체크한 날 */; }`
+  - `class Routine { string Id; string Text; List<DayOfWeek> Days /* 7개 = 매일 */; DateOnly AddedDate; List<RoutineCheck> Checks; }`
+  - `TodoData.Routines: List<Routine>` (기본 빈 목록)
+  - `class RoutineEntry { Routine Routine; DateOnly DueDate; bool IsLate; bool IsDone; string DaysText; string LateText /* "12/7 못 함", 아니면 "" */; }`
+  - `static class RoutineRules`
+    - `bool IsDue(Routine r, DateOnly d)` — `d >= AddedDate` 이고 `Days`에 d의 요일이 있음.
+    - `List<RoutineEntry> Today(TodoData data, DateOnly today)` — 지연 줄 먼저, 그다음 오늘 줄. 각각 `Routines` 순서.
+      - 오늘 줄: `IsDue(r, today)`. `IsDone` = `DueDate==today`인 체크가 있음.
+      - 지연 줄: `!IsDue(r, today)` 이고, `AddedDate` 이후 오늘 전의 마지막 해야 했던 날 p가 있음. p에 대한 체크가 없거나, 체크의 `DoneDate == today`면 보인다(`IsDone`은 체크 유무). p 체크의 `DoneDate < today`면 안 보인다.
+    - `string HeaderText(List<RoutineEntry> e)` — 남은 개수 n>0이면 "오늘 루틴 · n개 남음", 0이면 "오늘 루틴 · 다 했어요". `StripText`는 "루틴 · n개 남음".
+    - `string DaysText(IEnumerable<DayOfWeek> days)` — 7개면 "매일", 아니면 월요일부터 "매주 월 수 금".
+  - `BoardEditor`
+    - `Routine? AddRoutine(string text, IEnumerable<DayOfWeek> days)` — 공백 text 또는 요일 0개면 null. `AddedDate = Today`, 요일 중복 제거.
+    - `bool EditRoutine(Routine r, string text, IEnumerable<DayOfWeek> days)` — 같은 검증.
+    - `void ToggleRoutine(RoutineEntry e)` — `DueDate` 체크가 있으면 지우고, 없으면 `{DueDate=e.DueDate, DoneDate=Today}` 추가.
+    - `DeletedRoutine DeleteRoutine(Routine r)`, `void Restore(DeletedRoutine d)` — 원래 위치로.
+
+- [ ] **Step 1: 실패하는 테스트** (`RoutineTests.cs`, 12/7 월, 12/8 화, 12/14 월)
+
+```csharp
+[Fact] public void Today_DueOnMonday_ShowsOnMondayOnly()      // 매주 월: 12/7 오늘 줄, 12/9(수) 지연 줄(미체크)이라 오늘 줄 아님
+[Fact] public void Late_MissedMonday_ShowsUntilNextMonday()   // 12/7 미체크 → 12/8~12/13 IsLate, LateText "12/7 못 함"; 12/14 IsLate 아님, DueDate 12/14
+[Fact] public void Late_Daily_NeverLate()                     // 매일, 12/7 미체크 → 12/8 IsLate 아님, DueDate 12/8
+[Fact] public void Late_CheckedToday_StaysDoneThenGone()      // 12/9에 지연 줄 체크 → 12/9 IsDone 보임, 12/10 안 보임
+[Fact] public void Done_StaysTodayGoneNextDay()               // 12/7 체크 → 12/7 IsDone 보임, 12/8 안 보임
+[Fact] public void NotLate_BeforeAdded()                      // 12/8(화) 추가한 월 루틴 → 12/9 지연 없음
+[Fact] public void Order_LateFirst()                          // 지연 줄이 오늘 줄보다 앞
+[Fact] public void HeaderText_CountsRemaining()               // 2개 중 1 체크 → "오늘 루틴 · 1개 남음", 모두 → "오늘 루틴 · 다 했어요"
+[Fact] public void DaysText_AllSeven_IsDaily()                // 7개 → "매일", {금,월,수} → "매주 월 수 금"
+[Fact] public void AddRoutine_BlankOrNoDays_ReturnsNull()
+[Fact] public void ToggleRoutine_UncheckRemovesCheck()
+[Fact] public void DeleteRoutine_ThenRestore_SamePosition()
+```
+
+`CompatibilityTests`: `V1File_Loads`에 `Assert.Empty(data.Routines)` 추가(옛 파일은 루틴 없음). `ModelJsonTests`에 루틴 왕복 1개.
+
+- [ ] **Step 2: 실패 확인 → 구현 → 통과 확인** — `dotnet test` 전부 PASS.
+- [ ] **Step 3: 커밋** — `feat(core): 루틴 규칙과 지연` (스펙·계획·`CLAUDE.md`·`docs/design/routine-card.html` 변경을 같은 커밋에 넣는다)
+
+---
+
+### Task 12: 루틴 카드 (App)
+
+시안: `docs/design/routine-card.html`. 색·글꼴은 스펙 7장.
+
+**Files:**
+- Create: `ViewModels/RoutineCardViewModel.cs`, `Views/RoutineCard.xaml`
+- Modify: `Views/MainWindow.xaml`, `ViewModels/MainViewModel.cs`, `App.xaml.cs`
+
+**Interfaces:**
+- Consumes: Task 11 `RoutineRules`, `BoardEditor` 루틴 연산; Task 6 `SaveScheduler`
+- Produces:
+  - `RoutineCardViewModel { ObservableCollection<RoutineRowViewModel> Rows; string HeaderText; string StripText; bool IsVisible /* Rows 있음 */; bool IsCollapsed; bool AddOpen; string Draft; bool[] DayPicks /* 월~일 */; string DayPicksText; ICommand Collapse, Expand, OpenAdd, SaveAdd, CancelAdd; void Refresh(); }`
+  - `RoutineRowViewModel { string Text; string SubText /* "매주 월" 또는 "매주 월 · 12/7 못 함" */; bool IsLate; bool IsDone; ICommand Toggle, Edit, Delete; }`
+  - `MainViewModel.Refresh()`가 `RoutineCard.Refresh()`도 부르고, 날짜가 바뀌면 `IsCollapsed=false`. 접힘 상태는 저장하지 않는다(다시 켜면 펼침).
+
+- [ ] **Step 1: 배치** — 페이지 위에 페이지 폭(364) 카드, 그 오른쪽 탭 줄 열에 세로 "루틴" 탭(흰 바탕, 굵게). 카드가 보이면 페이지 높이는 그만큼 줄인다(창 전체 높이는 그대로, 넘치면 목록만 스크롤). 탭을 넘겨도 카드는 그대로.
+- [ ] **Step 2: 카드 내용** — 제목 줄 `HeaderText` + 맨 오른쪽 "＋ 추가". 줄 = 체크박스, 내용, 아래 11px `SubText`, 지연이면 오른쪽 "지연"(바탕 #FFD6C4, 글씨 #9A4A26). 체크된 줄은 취소선·회색.
+- [ ] **Step 3: 접기** — "루틴" 탭 누르면 카드와 탭이 사라지고 페이지 폭 얇은 줄 `StripText` + "펼치기 ▾". 줄을 누르면 펼침.
+- [ ] **Step 4: 추가 칸** — 카드 안 #F8F4FA 둥근 상자: 입력("루틴 내용 적기"), 월~일 원형 토글, 요약("매주 월 수 금 · 다 고르면 매일"), "취소"/"저장". 요일 0개거나 내용이 비면 "저장" 비활성. Enter = 저장, Esc = 취소.
+- [ ] **Step 5: Windows에서 수동 확인** — 시안과 비교. PC 날짜를 월요일 → 화요일로 바꿔 지연 줄이 맨 위에 뜨는지, 다음 월요일에 지연 없이 뜨는지. 전부 체크해도 그날은 카드가 남고 다음 날 사라지는지. 루틴이 없는 날은 카드·루틴 탭이 없는지.
+- [ ] **Step 6: 커밋** — `feat(app): 루틴 카드, 접기, 추가`
+
+---
+
+### Task 13: 루틴 고치기·삭제, 설정의 루틴 관리
+
+**Files:**
+- Modify: `Views/RoutineCard.xaml`, `ViewModels/SettingsViewModel.cs`, `Views/SettingsView.xaml`, `ViewModels/MainViewModel.cs`
+
+**Interfaces:**
+- Consumes: Task 11 `EditRoutine`, `DeleteRoutine`, `Restore`; Task 8 `UndoToast`
+- Produces: `SettingsViewModel.RoutineRows: ObservableCollection<RoutineSettingRowViewModel>` (`Text`, `DaysText`, `Edit`, `Delete`), `AddRoutine` 명령.
+
+- [ ] **Step 1: 카드 줄 ContextMenu** — 고치기 / 구분선 / 삭제(빨간 글씨). 고치기는 추가 칸과 같은 입력 칸을 그 줄 자리에 펼친다(내용·요일 채워진 상태).
+- [ ] **Step 2: 삭제 되돌리기** — 확인창 없이 지우고 `UndoToast`로 5초 "\"{내용}\" 지웠어요 · 되돌리기".
+- [ ] **Step 3: 설정 "루틴 관리"** — "탭 관리" 아래. 모든 루틴 목록(내용, `DaysText`), 줄마다 고치기·휴지통, 맨 아래 "＋ 루틴 추가"(같은 입력 칸). 루틴이 없으면 "아직 루틴 없음".
+- [ ] **Step 4: Windows에서 수동 확인** — 오늘 해당하지 않는 루틴을 설정에서 고치고 지우기, 다시 켜도 유지.
+- [ ] **Step 5: 커밋** — `feat(app): 루틴 고치기·삭제와 설정의 루틴 관리`
 
 ---
 
